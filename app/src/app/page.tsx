@@ -328,7 +328,7 @@ export default function NucleoScopeWorkstation() {
                   border: "1px solid rgba(20, 184, 166, 0.3)",
                 }}
               >
-                VBC BioOptics · FP16 MONAI + PyTorch
+                Quantitative 3D Microscopy · FP16 MONAI + PyTorch
               </span>
             </div>
 
@@ -457,7 +457,7 @@ export default function NucleoScopeWorkstation() {
                 Why NucleoScope3D?
               </h2>
               <p style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>
-                Engineered for real VBC computational microscopy constraints—dense packing, low laser power, and laptop-grade VRAM.
+                Engineered for real computational microscopy constraints—dense packing, low laser power, and laptop-grade VRAM.
               </p>
             </div>
             <div className="grid-3">
@@ -522,7 +522,7 @@ export default function NucleoScopeWorkstation() {
                   action: () => launchWorkstation("benchmark", "benchmark", "tracking-section"),
                 },
                 {
-                  title: "VBC Live-Imaging Stress Test Suite",
+                  title: "Live-Imaging Stress Test Suite",
                   desc: "Evaluates robustness under low-laser phototoxicity (σ=0.14) and 2× anisotropic Z-downsampling (dz = 4.0 µm) with visual slice inspection.",
                   action: () => launchWorkstation("benchmark", "benchmark", "stress-test-section"),
                 },
@@ -560,7 +560,7 @@ export default function NucleoScopeWorkstation() {
             <div>
               <h2 style={{ fontSize: "1.2rem", fontWeight: 700 }}>Ready to inspect 3D nuclear segmentations?</h2>
               <p style={{ fontSize: "0.86rem", color: "var(--text-muted)" }}>
-                Explore 179 confocal nuclei, 516 C. elegans instances, and full VBC stress-test benchmarks.
+                Explore 179 confocal nuclei, 516 C. elegans instances, and full live-imaging stress-test benchmarks.
               </p>
             </div>
             <button className="btn-primary-cta" onClick={() => launchWorkstation("workstation")}>
@@ -614,7 +614,7 @@ export default function NucleoScopeWorkstation() {
                 border: "1px solid rgba(20, 184, 166, 0.3)",
               }}
             >
-              VBC BioOptics Research Viewer · FP16 MONAI + PyTorch
+              3D Bio-Imaging Research Viewer · FP16 MONAI + PyTorch
             </span>
           </div>
           <p style={{ color: "var(--text-muted)", fontSize: "0.84rem", marginTop: "0.2rem" }}>
@@ -1221,7 +1221,7 @@ export default function NucleoScopeWorkstation() {
             <div id="stress-test-section" className="panel" style={{ display: "grid", gap: "0.9rem" }}>
               <div>
                 <h2 style={{ fontSize: "1rem", fontWeight: 600, marginBottom: "0.25rem" }}>
-                  VBC Live-Imaging Stress Test: Low-Phototoxicity (Low-SNR) &amp; 2× Z-Anisotropy
+                  Live-Imaging Stress Test: Low-Phototoxicity (Low-SNR) &amp; 2× Z-Anisotropy
                 </h2>
                 <p style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}>
                   Evaluated under reduced laser power (Poisson-Gaussian noise σ=0.14) and coarser Z-stepping (dz = 4.0 µm).
