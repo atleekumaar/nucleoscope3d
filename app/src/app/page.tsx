@@ -150,9 +150,13 @@ export default function NucleoScopeWorkstation() {
   const [colorMode, setColorMode] = useState<ColorMode3D>("instance");
   const [opacity, setOpacity] = useState<number>(0.92);
   const [pointSize, setPointSize] = useState<number>(0.032);
+  const [filterMode, setFilterMode] = useState<"all" | "mitotic" | "low_conf">("all");
+  const [showPackingLinks, setShowPackingLinks] = useState<boolean>(false);
 
-  // Synchronized Z-slice & Napari-style layers
+  // Synchronized Z-slice, Raw/Overlay Wipe & Napari-style layers
   const [sliceIdx, setSliceIdx] = useState<number>(3);
+  const [wipeEnabled, setWipeEnabled] = useState<boolean>(false);
+  const [wipePct, setWipePct] = useState<number>(50);
   const [showRaw, setShowRaw] = useState<boolean>(true);
   const [showMembraneOrGt, setShowMembraneOrGt] = useState<boolean>(false);
   const [showLabels, setShowLabels] = useState<boolean>(true);
@@ -190,6 +194,40 @@ export default function NucleoScopeWorkstation() {
     () => instances.find((i) => i.label_id === selectedId) || null,
     [instances, selectedId]
   );
+
+  const effectiveHiddenIds = useMemo(() => {
+    const next = new Set(hiddenIds);
+    if (filterMode === "mitotic") {
+      for (const inst of instances) {
+        if (inst.cell_cycle_state !== "mitotic_condensed") next.add(inst.label_id);
+      }
+    } else if (filterMode === "low_conf") {
+      for (const inst of instances) {
+        if ((inst.boundary_confidence ?? 1.0) >= 0.85) next.add(inst.label_id);
+      }
+    }
+    return next;
+  }, [instances, hiddenIds, filterMode]);
+
+  const handleSelectNucleus = (id: number | null) => {
+    setSelectedId(id);
+    if (id !== null && currentMeta?.z_slices?.length) {
+      const inst = instances.find((i) => i.label_id === id);
+      if (inst) {
+        const targetZ = inst.centroid_zyx[0];
+        let bestIdx = 0;
+        let bestDiff = Infinity;
+        currentMeta.z_slices.forEach((s, idx) => {
+          const diff = Math.abs(s.z - targetZ);
+          if (diff < bestDiff) {
+            bestDiff = diff;
+            bestIdx = idx;
+          }
+        });
+        setSliceIdx(bestIdx);
+      }
+    }
+  };
 
   const exportCsv = () => {
     const header = [
@@ -649,15 +687,37 @@ export default function NucleoScopeWorkstation() {
               </div>
 
               {zList.length > 1 && (
-                <label style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
-                  Synchronized Z-Slice Crosshair
+                <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: "0.75rem", alignItems: "center" }}>
+                  <label style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
+                    Synchronized Z-Slice Crosshair
+                    <input
+                      type="range"
+                      min={0}
+                      max={zList.length - 1}
+                      value={sliceIdx}
+                      onChange={(e) => setSliceIdx(parseInt(e.target.value, 10))}
+                      style={{ width: "100%", marginTop: 4 }}
+                    />
+                  </label>
+                  <button
+                    className={`btn ${wipeEnabled ? "btn-active" : ""}`}
+                    style={{ padding: "0.35rem 0.65rem", fontSize: "0.75rem" }}
+                    onClick={() => setWipeEnabled((v) => !v)}
+                  >
+                    {wipeEnabled ? `Wipe Split (${wipePct}%)` : "Raw/Overlay Wipe"}
+                  </button>
+                </div>
+              )}
+              {wipeEnabled && (
+                <label style={{ fontSize: "0.76rem", color: "#00e5ff" }}>
+                  Curtain Wipe Position: Raw (Left) ↔ Segmentation Overlay (Right) — {wipePct}%
                   <input
                     type="range"
-                    min={0}
-                    max={zList.length - 1}
-                    value={sliceIdx}
-                    onChange={(e) => setSliceIdx(parseInt(e.target.value, 10))}
-                    style={{ width: "100%", marginTop: 4 }}
+                    min={5}
+                    max={95}
+                    value={wipePct}
+                    onChange={(e) => setWipePct(parseInt(e.target.value, 10))}
+                    style={{ width: "100%", marginTop: 2 }}
                   />
                 </label>
               )}
@@ -673,33 +733,81 @@ export default function NucleoScopeWorkstation() {
                         style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain" }}
                       />
                     )}
-                    {showMembraneOrGt && (activeSlice.membrane || activeSlice.gt) && (
-                      <img
-                        src={activeSlice.membrane || activeSlice.gt}
-                        alt="Channel/GT"
-                        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", opacity: 0.6, mixBlendMode: "screen" }}
+                    <div
+                      style={{
+                        position: "absolute",
+                        inset: 0,
+                        clipPath: wipeEnabled ? `inset(0 0 0 ${wipePct}%)` : undefined,
+                      }}
+                    >
+                      {showMembraneOrGt && (activeSlice.membrane || activeSlice.gt) && (
+                        <img
+                          src={activeSlice.membrane || activeSlice.gt}
+                          alt="Channel/GT"
+                          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", opacity: 0.6, mixBlendMode: "screen" }}
+                        />
+                      )}
+                      {showLabels && (
+                        <img
+                          src={activeSlice.labels}
+                          alt="XY Labels"
+                          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", opacity: labelOpacity, mixBlendMode: "screen" }}
+                        />
+                      )}
+                      {showBoundary && activeSlice.bd && (
+                        <img
+                          src={activeSlice.bd}
+                          alt="XY Boundary"
+                          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", opacity: boundaryOpacity, mixBlendMode: "screen" }}
+                        />
+                      )}
+                      {showError && activeSlice.error && (
+                        <img
+                          src={activeSlice.error}
+                          alt="XY Error"
+                          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", opacity: 0.85 }}
+                        />
+                      )}
+                    </div>
+                    {wipeEnabled && (
+                      <div
+                        style={{
+                          position: "absolute",
+                          top: 0,
+                          bottom: 0,
+                          left: `${wipePct}%`,
+                          width: 2,
+                          background: "#00e5ff",
+                          boxShadow: "0 0 8px #00e5ff",
+                          pointerEvents: "none",
+                        }}
                       />
                     )}
-                    {showLabels && (
-                      <img
-                        src={activeSlice.labels}
-                        alt="XY Labels"
-                        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", opacity: labelOpacity, mixBlendMode: "screen" }}
-                      />
-                    )}
-                    {showBoundary && activeSlice.bd && (
-                      <img
-                        src={activeSlice.bd}
-                        alt="XY Boundary"
-                        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", opacity: boundaryOpacity, mixBlendMode: "screen" }}
-                      />
-                    )}
-                    {showError && activeSlice.error && (
-                      <img
-                        src={activeSlice.error}
-                        alt="XY Error"
-                        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", opacity: 0.85 }}
-                      />
+                    {selectedNucleus && (
+                      <>
+                        <div
+                          style={{
+                            position: "absolute",
+                            left: 0,
+                            right: 0,
+                            top: `${(selectedNucleus.centroid_zyx[1] / currentMeta.shape_zyx[1]) * 100}%`,
+                            height: 1,
+                            background: "rgba(255, 179, 0, 0.75)",
+                            pointerEvents: "none",
+                          }}
+                        />
+                        <div
+                          style={{
+                            position: "absolute",
+                            top: 0,
+                            bottom: 0,
+                            left: `${(selectedNucleus.centroid_zyx[2] / currentMeta.shape_zyx[2]) * 100}%`,
+                            width: 1,
+                            background: "rgba(255, 179, 0, 0.75)",
+                            pointerEvents: "none",
+                          }}
+                        />
+                      </>
                     )}
                     <span className="mono" style={{ position: "absolute", top: 8, left: 10, fontSize: "0.72rem", background: "rgba(6,12,24,0.8)", padding: "2px 7px", borderRadius: 4 }}>
                       XY Plane
@@ -800,7 +908,7 @@ export default function NucleoScopeWorkstation() {
             <section className="panel" style={{ display: "grid", gap: "0.75rem", alignContent: "start" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
                 <h2 style={{ fontSize: "1rem", fontWeight: 600 }}>
-                  3D Instance Scene ({instances.length - hiddenIds.size} visible)
+                  3D Instance Scene ({instances.length - effectiveHiddenIds.size} visible)
                 </h2>
                 <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap" }}>
                   {(["instance", "glass", "volume"] as ColorMode3D[]).map((mode) => (
@@ -818,14 +926,47 @@ export default function NucleoScopeWorkstation() {
                 </div>
               </div>
 
+              {/* Biological Phenotype & QC Filter Pills */}
+              <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap", alignItems: "center" }}>
+                <button
+                  className={`btn ${filterMode === "all" ? "btn-active" : ""}`}
+                  style={{ padding: "0.25rem 0.55rem", fontSize: "0.74rem" }}
+                  onClick={() => setFilterMode("all")}
+                >
+                  All Nuclei
+                </button>
+                <button
+                  className={`btn ${filterMode === "mitotic" ? "btn-active" : ""}`}
+                  style={{ padding: "0.25rem 0.55rem", fontSize: "0.74rem" }}
+                  onClick={() => setFilterMode("mitotic")}
+                >
+                  Mitotic / Condensed
+                </button>
+                <button
+                  className={`btn ${filterMode === "low_conf" ? "btn-active" : ""}`}
+                  style={{ padding: "0.25rem 0.55rem", fontSize: "0.74rem" }}
+                  onClick={() => setFilterMode("low_conf")}
+                >
+                  Low Conf (&lt;0.85)
+                </button>
+                <button
+                  className={`btn ${showPackingLinks ? "btn-active" : ""}`}
+                  style={{ padding: "0.25rem 0.55rem", fontSize: "0.74rem" }}
+                  onClick={() => setShowPackingLinks((v) => !v)}
+                >
+                  Packing Links (3D)
+                </button>
+              </div>
+
               <Nucleus3DViewer
                 instances={instances}
-                hiddenIds={hiddenIds}
+                hiddenIds={effectiveHiddenIds}
                 selectedId={selectedId}
-                onSelectInstance={setSelectedId}
+                onSelectInstance={handleSelectNucleus}
                 colorMode={colorMode}
                 opacity={opacity}
                 pointSize={pointSize}
+                showPackingLinks={showPackingLinks}
               />
 
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.75rem", fontSize: "0.8rem", color: "var(--text-muted)" }}>
@@ -866,8 +1007,9 @@ export default function NucleoScopeWorkstation() {
                 className="btn"
                 style={{ padding: "0.25rem 0.55rem", fontSize: "0.74rem" }}
                 onClick={() => {
-                  setSelectedId(null);
+                  handleSelectNucleus(null);
                   setHiddenIds(new Set());
+                  setFilterMode("all");
                 }}
               >
                 Reset Selection
@@ -925,7 +1067,7 @@ export default function NucleoScopeWorkstation() {
                       opacity: isHidden ? 0.45 : 1,
                       cursor: "pointer",
                     }}
-                    onClick={() => setSelectedId(isSel ? null : inst.label_id)}
+                    onClick={() => handleSelectNucleus(isSel ? null : inst.label_id)}
                   >
                     <div style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
                       <span

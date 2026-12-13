@@ -34,6 +34,7 @@ interface Nucleus3DViewerProps {
   colorMode: ColorMode3D;
   opacity: number;
   pointSize: number;
+  showPackingLinks?: boolean;
 }
 
 function volumeToRgb(vol: number, minV: number, maxV: number): [number, number, number] {
@@ -63,6 +64,7 @@ export default function Nucleus3DViewer({
   colorMode,
   opacity,
   pointSize,
+  showPackingLinks = false,
 }: Nucleus3DViewerProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const onSelectRef = useRef(onSelectInstance);
@@ -163,6 +165,49 @@ export default function Nucleus3DViewer({
       scene.add(pointsMesh);
     }
 
+    // Optional 3D Nearest-Neighbor Packing Links
+    let linksLines: THREE.LineSegments | null = null;
+    if (showPackingLinks && visibleInstances.length > 1) {
+      const centers = visibleInstances.map((inst) => {
+        const pts = inst.points_xyz;
+        if (pts.length === 0) return [0, 0, 0];
+        let sx = 0, sy = 0, sz = 0;
+        for (const [x, y, z] of pts) {
+          sx += x; sy += y; sz += z;
+        }
+        return [sx / pts.length, sy / pts.length, sz / pts.length];
+      });
+      const linkVerts = new Float32Array(centers.length * 6);
+      for (let i = 0; i < centers.length; i++) {
+        let bestJ = -1;
+        let bestD = Infinity;
+        for (let j = 0; j < centers.length; j++) {
+          if (i === j) continue;
+          const d =
+            (centers[i][0] - centers[j][0]) ** 2 +
+            (centers[i][1] - centers[j][1]) ** 2 +
+            (centers[i][2] - centers[j][2]) ** 2;
+          if (d < bestD) {
+            bestD = d;
+            bestJ = j;
+          }
+        }
+        if (bestJ >= 0) {
+          linkVerts[i * 6] = centers[i][0];
+          linkVerts[i * 6 + 1] = centers[i][1];
+          linkVerts[i * 6 + 2] = centers[i][2];
+          linkVerts[i * 6 + 3] = centers[bestJ][0];
+          linkVerts[i * 6 + 4] = centers[bestJ][1];
+          linkVerts[i * 6 + 5] = centers[bestJ][2];
+        }
+      }
+      const linkGeo = new THREE.BufferGeometry();
+      linkGeo.setAttribute("position", new THREE.BufferAttribute(linkVerts, 3));
+      const linkMat = new THREE.LineBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.45 });
+      linksLines = new THREE.LineSegments(linkGeo, linkMat);
+      scene.add(linksLines);
+    }
+
     // Raycaster for clicking a 3D nucleus directly in the viewport
     const raycaster = new THREE.Raycaster();
     raycaster.params.Points.threshold = Math.max(0.05, pointSize * 1.6);
@@ -220,11 +265,15 @@ export default function Nucleus3DViewer({
         pointsMesh.geometry.dispose();
         (pointsMesh.material as THREE.Material).dispose();
       }
+      if (linksLines) {
+        linksLines.geometry.dispose();
+        (linksLines.material as THREE.Material).dispose();
+      }
       boxGeo.dispose();
       edges.dispose();
       renderer.dispose();
     };
-  }, [instances, hiddenIds, selectedId, colorMode, opacity, pointSize]);
+  }, [instances, hiddenIds, selectedId, colorMode, opacity, pointSize, showPackingLinks]);
 
   return (
     <div
