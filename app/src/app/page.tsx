@@ -4,12 +4,16 @@ import React, { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import {
   Activity,
+  ArrowLeft,
+  ArrowRight,
   Box,
+  Cpu,
   Download,
   Eye,
   EyeOff,
   Layers,
   Microscope,
+  ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import type { ColorMode3D, NucleusInstance3D } from "@/components/Nucleus3DViewer";
@@ -131,9 +135,11 @@ interface BenchmarkSummary {
 
 type DatasetKey = "cells3d" | "celegans" | "benchmark";
 type ViewTab = "workstation" | "comparison" | "benchmark";
+type AppView = "home" | "workstation";
 
 export default function NucleoScopeWorkstation() {
   const [data, setData] = useState<BenchmarkSummary | null>(null);
+  const [view, setView] = useState<AppView>("home");
   const [activeTab, setActiveTab] = useState<ViewTab>("workstation");
   const [activeDataset, setActiveDataset] = useState<DatasetKey>("cells3d");
   const [instances, setInstances] = useState<NucleusInstance3D[]>([]);
@@ -230,6 +236,24 @@ export default function NucleoScopeWorkstation() {
     });
   };
 
+  const launchWorkstation = (
+    tab: ViewTab = "workstation",
+    dataset?: DatasetKey,
+    scrollTargetId?: string
+  ) => {
+    if (dataset) setActiveDataset(dataset);
+    setActiveTab(tab);
+    setView("workstation");
+    if (scrollTargetId) {
+      setTimeout(() => {
+        const el = document.getElementById(scrollTargetId);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 80);
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
   if (!data || !currentMeta) {
     return (
       <main className="container">
@@ -244,8 +268,285 @@ export default function NucleoScopeWorkstation() {
     ? (activeSlice.z / Math.max(1, currentMeta.shape_zyx[0] - 1)) * 100
     : 50;
 
+  if (view === "home") {
+    return (
+      <div>
+        {/* Top Navigation Bar */}
+        <nav className="landing-nav">
+          <div className="landing-nav-inner">
+            <div style={{ display: "flex", alignItems: "center", gap: "0.65rem", flexWrap: "wrap" }}>
+              <Microscope size={22} color="#06b6d4" />
+              <span style={{ fontSize: "1.15rem", fontWeight: 700, letterSpacing: "-0.02em" }}>
+                NucleoScope3D
+              </span>
+              <span
+                className="mono"
+                style={{
+                  fontSize: "0.7rem",
+                  padding: "0.15rem 0.55rem",
+                  borderRadius: "999px",
+                  background: "rgba(6, 182, 212, 0.12)",
+                  color: "#06b6d4",
+                  border: "1px solid rgba(6, 182, 212, 0.3)",
+                }}
+              >
+                VBC BioOptics · FP16 MONAI + PyTorch
+              </span>
+            </div>
+
+            <div style={{ display: "flex", alignItems: "center", gap: "1.25rem", flexWrap: "wrap" }}>
+              <a href="#why-nucleoscope" style={{ color: "var(--text-muted)", fontSize: "0.85rem", textDecoration: "none" }}>
+                Why NucleoScope3D
+              </a>
+              <a href="#core-modules" style={{ color: "var(--text-muted)", fontSize: "0.85rem", textDecoration: "none" }}>
+                Core Modules
+              </a>
+              <a href="#key-highlights" style={{ color: "var(--text-muted)", fontSize: "0.85rem", textDecoration: "none" }}>
+                Key Highlights
+              </a>
+              <button className="btn-primary-cta" onClick={() => launchWorkstation("workstation")}>
+                Launch Workstation <ArrowRight size={15} />
+              </button>
+            </div>
+          </div>
+        </nav>
+
+        <main className="container" style={{ maxWidth: 1280, display: "grid", gap: "3rem", paddingTop: "2.25rem", paddingBottom: "3.5rem" }}>
+          {/* Hero Section */}
+          <section className="hero-grid">
+            <div style={{ display: "grid", gap: "1.15rem" }}>
+              <div
+                className="mono"
+                style={{
+                  display: "inline-flex",
+                  width: "fit-content",
+                  fontSize: "0.74rem",
+                  padding: "0.22rem 0.7rem",
+                  borderRadius: "999px",
+                  background: "rgba(16, 185, 129, 0.12)",
+                  color: "#34d399",
+                  border: "1px solid rgba(16, 185, 129, 0.3)",
+                }}
+              >
+                3D+T Fluorescence Microscopy · Quantitative Morphometrics
+              </div>
+              <h1 style={{ fontSize: "2.35rem", fontWeight: 800, lineHeight: 1.15, letterSpacing: "-0.03em" }}>
+                Quantitative 3D Nuclear Instance Segmentation &amp; Mitosis Tracking
+              </h1>
+              <p style={{ color: "var(--text-muted)", fontSize: "1rem", lineHeight: 1.6 }}>
+                Built for dense touching-nuclei separation, anisotropic Z-stacks (2×0.5×0.5 µm), and
+                low-laser phototoxicity (σ=0.14) in live-cell 3D fluorescence imaging. Runs in{" "}
+                <span className="mono" style={{ color: "#e2e8f0" }}>44.12 MB</span> FP16 VRAM with{" "}
+                <span className="mono" style={{ color: "#e2e8f0" }}>357.9K</span> parameters—3.2× lighter
+                than MONAI SegResNet3D.
+              </p>
+
+              <div style={{ display: "flex", gap: "0.8rem", flexWrap: "wrap", paddingTop: "0.25rem" }}>
+                <button className="btn-primary-cta" onClick={() => launchWorkstation("workstation")}>
+                  Open 3D Research Workstation <ArrowRight size={16} />
+                </button>
+                <button className="btn-secondary-cta" onClick={() => launchWorkstation("benchmark")}>
+                  Explore Benchmarks &amp; Stress Tests
+                </button>
+              </div>
+
+              <div id="key-highlights" className="grid-3" style={{ gap: "0.75rem", paddingTop: "0.4rem" }}>
+                <div className="card" style={{ padding: "0.75rem" }}>
+                  <div className="mono" style={{ fontSize: "1.2rem", fontWeight: 700, color: "#34d399" }}>0.7566 Best PQ</div>
+                  <div style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>Gradient-Flow Grouping</div>
+                </div>
+                <div className="card" style={{ padding: "0.75rem" }}>
+                  <div className="mono" style={{ fontSize: "1.2rem", fontWeight: 700, color: "#06b6d4" }}>357.9K Parameters</div>
+                  <div style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>3.2× lighter than SegResNet3D</div>
+                </div>
+                <div className="card" style={{ padding: "0.75rem" }}>
+                  <div className="mono" style={{ fontSize: "1.2rem", fontWeight: 700, color: "#ffb300" }}>44.12 MB Peak VRAM</div>
+                  <div style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>FP16 AMP on RTX 4050</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Column: Quick-Launch Card */}
+            <div className="panel" style={{ display: "grid", gap: "0.85rem" }}>
+              <div className="mono" style={{ fontSize: "0.74rem", color: "#06b6d4", letterSpacing: "0.06em", fontWeight: 600 }}>
+                AVAILABLE DATASETS &amp; MODULES
+              </div>
+              <button
+                className="dataset-launch-card"
+                onClick={() => launchWorkstation("workstation", "cells3d")}
+              >
+                <div>
+                  <div style={{ fontWeight: 600, fontSize: "0.95rem" }}>3D Confocal (cells3d)</div>
+                  <div className="mono" style={{ fontSize: "0.76rem", color: "var(--text-muted)", marginTop: 2 }}>
+                    Dual-channel Nuclei + Membrane · {data.cells3d.shape_zyx.join("×")} · {data.cells3d.num_nuclei} nuclei
+                  </div>
+                </div>
+                <ArrowRight size={16} color="#06b6d4" />
+              </button>
+
+              <button
+                className="dataset-launch-card"
+                onClick={() => launchWorkstation("workstation", "celegans")}
+              >
+                <div>
+                  <div style={{ fontWeight: 600, fontSize: "0.95rem" }}>C. elegans ({data.celegans.num_nuclei})</div>
+                  <div className="mono" style={{ fontSize: "0.76rem", color: "var(--text-muted)", marginTop: 2 }}>
+                    Dense embryonic nuclei · {data.celegans.shape_zyx.join("×")} · {data.celegans.num_nuclei} instances
+                  </div>
+                </div>
+                <ArrowRight size={16} color="#06b6d4" />
+              </button>
+
+              <button
+                className="dataset-launch-card"
+                onClick={() => launchWorkstation("workstation", "benchmark")}
+              >
+                <div>
+                  <div style={{ fontWeight: 600, fontSize: "0.95rem" }}>Touching-Nuclei Benchmark</div>
+                  <div className="mono" style={{ fontSize: "0.76rem", color: "var(--text-muted)", marginTop: 2 }}>
+                    Anisotropic 2×0.5×0.5 µm · {data.benchmark_volume.shape_zyx.join("×")} · Ground Truth + Error Maps
+                  </div>
+                </div>
+                <ArrowRight size={16} color="#06b6d4" />
+              </button>
+            </div>
+          </section>
+
+          {/* Why NucleoScope3D? */}
+          <section id="why-nucleoscope" style={{ display: "grid", gap: "1rem" }}>
+            <div>
+              <h2 style={{ fontSize: "1.45rem", fontWeight: 700, letterSpacing: "-0.02em" }}>
+                Why NucleoScope3D?
+              </h2>
+              <p style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>
+                Engineered for real VBC computational microscopy constraints—dense packing, low laser power, and laptop-grade VRAM.
+              </p>
+            </div>
+            <div className="grid-3">
+              <div className="panel" style={{ display: "grid", gap: "0.5rem" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "#06b6d4", fontWeight: 600 }}>
+                  <Layers size={18} /> Touching Nuclei Separation
+                </div>
+                <p style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>
+                  Classical Otsu + Watershed merges adjacent nuclei (<span className="mono">11/14</span> detected).
+                  Multi-Task Boundary-Aware ResUNet3D separates <span className="mono">13/14</span> (<span className="mono" style={{ color: "#ffb300" }}>0.7475 AJI</span>),
+                  while Gradient-Flow Grouping reaches <span className="mono" style={{ color: "#34d399" }}>0.7566 PQ</span>.
+                </p>
+              </div>
+              <div className="panel" style={{ display: "grid", gap: "0.5rem" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "#34d399", fontWeight: 600 }}>
+                  <ShieldCheck size={18} /> Low-Phototoxicity Resilience
+                </div>
+                <p style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>
+                  Under low-SNR live-cell noise (<span className="mono">σ=0.14</span>), classical watershed shatters into{" "}
+                  <span className="mono">593</span> fragments (<span className="mono">0.0144 PQ</span>). Multi-Task ResUNet3D
+                  holds <span className="mono" style={{ color: "#34d399" }}>0.7558 PQ</span> across <span className="mono">13</span> nuclei.
+                </p>
+              </div>
+              <div className="panel" style={{ display: "grid", gap: "0.5rem" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "#ffb300", fontWeight: 600 }}>
+                  <Cpu size={18} /> Lightweight 3D+T Efficiency
+                </div>
+                <p style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>
+                  Only <span className="mono">357,956</span> params and <span className="mono">44.12 MB</span> peak VRAM vs{" "}
+                  <span className="mono">1,176,186</span> params in MONAI SegResNet3D, maintaining{" "}
+                  <span className="mono" style={{ color: "#06b6d4" }}>0.7323 PQ</span> under 2× Z-downsampling.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          {/* Inside the Research Workstation */}
+          <section id="core-modules" style={{ display: "grid", gap: "1rem" }}>
+            <div>
+              <h2 style={{ fontSize: "1.45rem", fontWeight: 700, letterSpacing: "-0.02em" }}>
+                Inside the Research Workstation
+              </h2>
+              <p style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>
+                Jump directly into any interactive inspection, comparison, or benchmarking module.
+              </p>
+            </div>
+            <div className="grid-2">
+              {[
+                {
+                  title: "3D Research Workstation & Phenotyping Export",
+                  desc: "Interactive Three.js WebGL 3D nuclei (Glass Shells, Colour-by-Volume, click-to-select), synchronized XY/XZ/YZ crosshairs, Napari-style layers, and CSV export.",
+                  action: () => launchWorkstation("workstation", "cells3d"),
+                },
+                {
+                  title: "NISNet3D & 5-Method Instance Benchmark",
+                  desc: "Side-by-side mid-Z comparison and quantitative Dice, AJI, PQ, CTC SEG/DET, latency, and VRAM across Classical, MONAI SegResNet3D, and ResUNet3D.",
+                  action: () => launchWorkstation("comparison", "benchmark"),
+                },
+                {
+                  title: "3D+T Time-Lapse Tracking & Mitosis Detection",
+                  desc: "Hungarian 3D centroid + IoU matching across time frames with automatic 1 → 2 mitotic division detection and track displacement in µm.",
+                  action: () => launchWorkstation("benchmark", "benchmark", "tracking-section"),
+                },
+                {
+                  title: "VBC Live-Imaging Stress Test Suite",
+                  desc: "Evaluates robustness under low-laser phototoxicity (σ=0.14) and 2× anisotropic Z-downsampling (dz = 4.0 µm) with visual slice inspection.",
+                  action: () => launchWorkstation("benchmark", "benchmark", "stress-test-section"),
+                },
+              ].map((mod) => (
+                <div className="panel" key={mod.title} style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "0.85rem" }}>
+                  <div>
+                    <h3 style={{ fontSize: "1rem", fontWeight: 600, marginBottom: "0.35rem" }}>{mod.title}</h3>
+                    <p style={{ fontSize: "0.84rem", color: "var(--text-muted)" }}>{mod.desc}</p>
+                  </div>
+                  <button
+                    className="btn"
+                    style={{ width: "fit-content", color: "#06b6d4", borderColor: "rgba(6, 182, 212, 0.35)" }}
+                    onClick={mod.action}
+                  >
+                    Open Module <ArrowRight size={14} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Bottom CTA Banner */}
+          <section
+            className="panel"
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: "1rem",
+              background: "linear-gradient(135deg, rgba(6, 182, 212, 0.12), rgba(16, 185, 129, 0.1))",
+              borderColor: "rgba(6, 182, 212, 0.35)",
+            }}
+          >
+            <div>
+              <h2 style={{ fontSize: "1.2rem", fontWeight: 700 }}>Ready to inspect 3D nuclear segmentations?</h2>
+              <p style={{ fontSize: "0.86rem", color: "var(--text-muted)" }}>
+                Explore 179 confocal nuclei, 516 C. elegans instances, and full VBC stress-test benchmarks.
+              </p>
+            </div>
+            <button className="btn-primary-cta" onClick={() => launchWorkstation("workstation")}>
+              Enter NucleoScope3D Workstation <ArrowRight size={16} />
+            </button>
+          </section>
+        </main>
+      </div>
+    );
+  }
+
   return (
-    <main className="container">
+    <div>
+      {/* Sticky Return Bar in Workstation */}
+      <div className="sticky-return-bar">
+        <button className="btn" onClick={() => setView("home")}>
+          <ArrowLeft size={14} /> Back to Overview
+        </button>
+        <div className="mono" style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
+          NucleoScope3D Workstation · {currentMeta.name}
+        </div>
+      </div>
+
+      <main className="container">
       {/* Header */}
       <header
         className="panel"
@@ -720,8 +1021,12 @@ export default function NucleoScopeWorkstation() {
                 </tr>
               </thead>
               <tbody className="mono">
-                {data.benchmarks.map((row) => (
-                  <tr key={row.method}>
+                {data.benchmarks.map((row) => {
+                  const isWinner =
+                    row.method.includes("Boundary-Aware") ||
+                    row.method.includes("Gradient-Flow");
+                  return (
+                  <tr key={row.method} className={isWinner ? "row-winner" : undefined}>
                     <td style={{ fontFamily: "inherit", fontWeight: 600 }}>{row.method}</td>
                     <td style={{ color: "#00e5ff" }}>{row.dice.toFixed(4)}</td>
                     <td style={{ color: "#ffb300" }}>{row.aji.toFixed(4)}</td>
@@ -733,13 +1038,14 @@ export default function NucleoScopeWorkstation() {
                     <td>{row.peak_vram_mb}</td>
                     <td>{row.params.toLocaleString()}</td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
 
           {data.tracking_3dt && (
-            <div className="panel" style={{ overflowX: "auto" }}>
+            <div id="tracking-section" className="panel" style={{ overflowX: "auto" }}>
               <h2 style={{ fontSize: "1rem", fontWeight: 600, marginBottom: "0.35rem" }}>
                 3D+T Time-Lapse Tracking &amp; Mitosis Detection ({data.tracking_3dt.frames} Frames, {data.tracking_3dt.num_tracks} Tracks)
               </h2>
@@ -780,7 +1086,7 @@ export default function NucleoScopeWorkstation() {
           )}
 
           {data.stress_tests && data.stress_test_slices && (
-            <div className="panel" style={{ display: "grid", gap: "0.9rem" }}>
+            <div id="stress-test-section" className="panel" style={{ display: "grid", gap: "0.9rem" }}>
               <div>
                 <h2 style={{ fontSize: "1rem", fontWeight: 600, marginBottom: "0.25rem" }}>
                   VBC Live-Imaging Stress Test: Low-Phototoxicity (Low-SNR) &amp; 2× Z-Anisotropy
@@ -816,8 +1122,10 @@ export default function NucleoScopeWorkstation() {
                     </tr>
                   </thead>
                   <tbody className="mono">
-                    {data.stress_tests.map((row, idx) => (
-                      <tr key={idx}>
+                    {data.stress_tests.map((row, idx) => {
+                      const isWinner = row.method.includes("ResUNet3D");
+                      return (
+                      <tr key={idx} className={isWinner ? "row-winner" : undefined}>
                         <td style={{ fontFamily: "inherit" }}>{row.condition}</td>
                         <td style={{ fontFamily: "inherit", fontWeight: 600 }}>{row.method}</td>
                         <td style={{ color: "#00e5ff" }}>{row.dice.toFixed(4)}</td>
@@ -826,7 +1134,8 @@ export default function NucleoScopeWorkstation() {
                         <td>{row.f1.toFixed(4)}</td>
                         <td>{row.detected_nuclei} / {row.gt_nuclei}</td>
                       </tr>
-                    ))}
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -852,21 +1161,25 @@ export default function NucleoScopeWorkstation() {
                   </tr>
                 </thead>
                 <tbody className="mono">
-                  {data.low_snr_stress_test.map((row) => (
-                    <tr key={row.method}>
+                  {data.low_snr_stress_test.map((row) => {
+                    const isWinner = row.method.includes("ResUNet3D");
+                    return (
+                    <tr key={row.method} className={isWinner ? "row-winner" : undefined}>
                       <td style={{ fontFamily: "inherit", fontWeight: 600 }}>{row.method}</td>
                       <td style={{ color: "#00e5ff" }}>{row.dice.toFixed(4)}</td>
                       <td style={{ color: "#ffb300" }}>{row.aji.toFixed(4)}</td>
                       <td style={{ color: "#34d399" }}>{row.pq.toFixed(4)}</td>
                       <td>{row.detected_nuclei}</td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
           )}
         </div>
       )}
-    </main>
+      </main>
+    </div>
   );
 }
