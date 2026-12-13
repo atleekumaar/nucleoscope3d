@@ -81,13 +81,13 @@ ResUNet3D (PyTorch FP16 AMP, channels [8,16,32,64], 3D Attention Gates)  |  MONA
 ## 4. Quantitative Performance & Stress-Test Benchmarks
 
 ### 4.1 Held-Out 3D Touching-Nuclei Benchmark (FP16 AMP, RTX 4050 6 GB)
-| Method | Dice | AJI | PQ | F1 | CTC SEG | CTC DET | Detected / GT | Peak VRAM | Params |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Classical Otsu + Watershed | 1.0000 | 0.6619 | 0.7000 | 0.8000 | 0.7223 | 0.8800 | 11 / 14 | 0.00 MB | 0 |
-| MONAI SegResNet3D (`SlidingWindowInferer`) | 0.9988 | 0.6170 | 0.5955 | 0.7200 | 0.6315 | 0.8000 | 11 / 14 | 50.80 MB | 1,176,186 |
-| Compact ResUNet3D + Distance WS | 1.0000 | 0.6617 | 0.6998 | 0.8000 | 0.7221 | 0.8800 | 11 / 14 | 44.12 MB | 357,956 |
-| **Multi-Task Boundary-Aware ResUNet3D** | **1.0000** | **0.7475** | 0.7376 | 0.8148 | **0.7840** | 0.8889 | **13 / 14** | **44.12 MB** | **357,956** |
-| **ResUNet3D + Gradient-Flow Grouping** | 0.9992 | 0.7401 | **0.7566** | **0.8462** | 0.7760 | **0.9231** | 12 / 14 | **44.12 MB** | **357,956** |
+| Method | Dice | AJI | PQ | F1 | CTC SEG | CTC DET | Detected / GT | Latency (ms) | Peak VRAM | Params |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Classical Otsu + Watershed | 1.0000 | 0.6619 | 0.7000 | 0.8000 | 0.7223 | 0.8800 | 11 / 14 | 3655.9 | 0.00 MB | 0 |
+| MONAI SegResNet3D (`SlidingWindowInferer`) | 0.9988 | 0.6170 | 0.5955 | 0.7200 | 0.6315 | 0.8000 | 11 / 14 | 9469.2 | 50.80 MB | 1,176,186 |
+| Compact ResUNet3D + Distance WS | 1.0000 | 0.6617 | 0.6998 | 0.8000 | 0.7221 | 0.8800 | 11 / 14 | 7734.9 | 44.12 MB | 357,956 |
+| **Multi-Task Boundary-Aware ResUNet3D** | **1.0000** | **0.7475** | 0.7376 | 0.8148 | **0.7840** | 0.8889 | **13 / 14** | 9524.7 | **44.12 MB** | **357,956** |
+| **ResUNet3D + Gradient-Flow Grouping** | 0.9992 | 0.7401 | **0.7566** | **0.8462** | 0.7760 | **0.9231** | 12 / 14 | **6437.2** | **44.12 MB** | **357,956** |
 
 ### 4.2 Live-Imaging Stress Tests (Low-SNR & 2× Z-Anisotropy)
 | Condition | Method | Dice | AJI | PQ | F1 | Detected / GT |
@@ -97,7 +97,29 @@ ResUNet3D (PyTorch FP16 AMP, channels [8,16,32,64], 3D Attention Gates)  |  MONA
 | **Low-SNR (`σ = 0.14`)** | MONAI `SegResNet3D` | 0.9871 | 0.3401 | 0.2350 | 0.2727 | 8 / 14 |
 | **Low-SNR (`σ = 0.14`)** | **Boundary-Aware `ResUNet3D`** | **0.9958** | **0.7315** | **0.7261** | 0.8148 | **13 / 14** |
 
-### 4.3 Runtime, Memory & Test Verification
+| **Anisotropic (`2× Z-Downsampled`)** | Classical Otsu + Watershed | 1.0000 | 0.6363 | 0.7082 | 0.8800 | 11 / 14 |
+| **Anisotropic (`2× Z-Downsampled`)** | MONAI `SegResNet3D` | 0.9990 | 0.4695 | 0.5985 | 0.7500 | 10 / 14 |
+| **Anisotropic (`2× Z-Downsampled`)** | **Boundary-Aware `ResUNet3D`** | **1.0000** | **0.7070** | **0.7323** | **0.8889** | **13 / 14** |
+
+### 4.3 NucVerse3D vs. NucleoScope3D (Architecture & Resource Comparison)
+| Feature | NucVerse3D (Primary Reference) | NucleoScope3D (This Implementation) |
+| :--- | :--- | :--- |
+| **Framework & Precision** | TensorFlow 2.16.2 (Keras, Linux/WSL2) | PyTorch 2.6 + MONAI 1.4 (Native Windows + FP16 AMP) |
+| **Backbone & Size** | 3D Attention ResUNet (`[32,64,128,256,512]`, ~486 MB) | Compact 3D Residual Attention U-Net (`[8,16,32,64]`, `357.9K` params) |
+| **Patch Size & Peak VRAM** | `(64, 128, 128)`, batch 2 | `(16, 96, 96)`, batch 1 (`44.12 MB` infer / `66.18 MB` train) |
+| **Instance Reconstruction** | 3D Gradient-Descent Voxel Grouping | Boundary-Aware 3D Watershed, Distance WS, & Gradient-Flow |
+| **Downstream & Viewer** | Static TIFF outputs (`_binary.tif`, `_labels.tif`) | 3D+T Mitosis Tracking, N/C Ratio, OME-TIFF/Fiji/Napari, Vercel 3D UI |
+
+### 4.4 Real Public 3D GT Validation (Kaggle GPU Kernel)
+- **Script & Kernel:** [kaggle/real_3d_benchmark.py](kaggle/real_3d_benchmark.py) · [Kaggle Kernel (`nucleoscope3d-real-3d-gt-validation`)](https://www.kaggle.com/code/atulshukla2072/nucleoscope3d-real-3d-gt-validation)
+- **Protocol:** Downloads `1_c_elegans_nuclei` (`doi:10.5281/zenodo.18517324`) directly on Kaggle Cloud GPU, trains `ResUNet3D` and `MonaiSegResNet3D` (FP16 AMP), and evaluates `Dice`, `AJI`, `PQ`, and `CTC SEG` against manual 3D ground-truth masks alongside `Classical Otsu + Watershed`.
+- **Pull Results Once Complete:**
+  ```powershell
+  kaggle kernels status atulshukla2072/nucleoscope3d-real-3d-gt-validation
+  kaggle kernels output atulshukla2072/nucleoscope3d-real-3d-gt-validation -p experiments/kaggle_real_3d
+  ```
+
+### 4.5 Runtime, Memory & Test Verification
 - **Training Peak VRAM (`ResUNet3D`, FP16 AMP, `(1, 1, 16, 96, 96)`):** `66.18 MB`
 - **Sliding-Window Inference Peak VRAM:** `44.12 MB` (`ResUNet3D`), `50.80 MB` (`MonaiSegResNet3D`)
 - **Automated Test Suite (`pytest -v`):** **`13 / 13 passed`** (covering data loading, spacing, leakage-free splits, FP16 network/VRAM, smoke training, sliding-window inference, watershed/gradient-flow, 3D+T mitosis tracking, phenotyping, OME-TIFF, and CTC `SEG`/`DET`)

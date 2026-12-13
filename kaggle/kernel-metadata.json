@@ -1,0 +1,15 @@
+{
+  "id": "atulshukla2072/nucleoscope3d-real-3d-gt-validation",
+  "title": "NucleoScope3D Real 3D GT Validation",
+  "code_file": "real_3d_benchmark.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_tpu": "false",
+  "enable_internet": "true",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}
