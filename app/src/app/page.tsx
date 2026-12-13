@@ -635,242 +635,233 @@ export default function NucleoScopeWorkstation() {
         </button>
       </nav>
 
-      {/* TAB 1: 3-COLUMN RESEARCH WORKSTATION */}
+      {/* TAB 1: 50/50 FULL-SCREEN WORKSTATION + INSPECTOR BELOW */}
       {activeTab === "workstation" && (
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "minmax(280px, 1.05fr) minmax(380px, 1.6fr) minmax(260px, 0.95fr)",
-            gap: "1rem",
-            alignItems: "start",
-          }}
-        >
-          {/* LEFT: Synchronized Orthogonal Explorer + Napari Layers */}
-          <section className="panel" style={{ display: "grid", gap: "0.85rem" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <h2 style={{ fontSize: "0.95rem", fontWeight: 600 }}>Orthogonal Explorer</h2>
-              <span className="mono" style={{ fontSize: "0.75rem", color: "#00e5ff" }}>
-                Z = {activeSlice?.z ?? 0} / {currentMeta.shape_zyx[0] - 1}
-              </span>
-            </div>
-
-            {zList.length > 1 && (
-              <label style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>
-                Synchronized Z-Slice Crosshair
-                <input
-                  type="range"
-                  min={0}
-                  max={zList.length - 1}
-                  value={sliceIdx}
-                  onChange={(e) => setSliceIdx(parseInt(e.target.value, 10))}
-                  style={{ width: "100%", marginTop: 4 }}
-                />
-              </label>
-            )}
-
-            {/* XY Layered Composite View */}
-            {activeSlice && (
-              <div style={{ position: "relative", width: "100%", aspectRatio: "1/1", background: "#040811", borderRadius: 8, overflow: "hidden", border: "1px solid rgba(56,189,248,0.2)" }}>
-                {showRaw && (
-                  <img
-                    src={activeSlice.raw}
-                    alt="XY Raw"
-                    style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain" }}
-                  />
-                )}
-                {showMembraneOrGt && (activeSlice.membrane || activeSlice.gt) && (
-                  <img
-                    src={activeSlice.membrane || activeSlice.gt}
-                    alt="Channel/GT"
-                    style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", opacity: 0.6, mixBlendMode: "screen" }}
-                  />
-                )}
-                {showLabels && (
-                  <img
-                    src={activeSlice.labels}
-                    alt="XY Labels"
-                    style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", opacity: labelOpacity, mixBlendMode: "screen" }}
-                  />
-                )}
-                {showBoundary && activeSlice.bd && (
-                  <img
-                    src={activeSlice.bd}
-                    alt="XY Boundary"
-                    style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", opacity: boundaryOpacity, mixBlendMode: "screen" }}
-                  />
-                )}
-                {showError && activeSlice.error && (
-                  <img
-                    src={activeSlice.error}
-                    alt="XY Error"
-                    style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", opacity: 0.85 }}
-                  />
-                )}
-                <span className="mono" style={{ position: "absolute", top: 6, left: 8, fontSize: "0.68rem", background: "rgba(6,12,24,0.75)", padding: "2px 6px", borderRadius: 4 }}>
-                  XY Plane
+        <div style={{ display: "grid", gap: "1rem" }}>
+          <div className="workstation-split">
+            {/* LEFT 50%: Synchronized Orthogonal Explorer + Napari Layers */}
+            <section className="panel" style={{ display: "grid", gap: "0.85rem", alignContent: "start" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <h2 style={{ fontSize: "1rem", fontWeight: 600 }}>Orthogonal Explorer (XY / XZ / YZ)</h2>
+                <span className="mono" style={{ fontSize: "0.78rem", color: "#00e5ff" }}>
+                  Z = {activeSlice?.z ?? 0} / {currentMeta.shape_zyx[0] - 1}
                 </span>
               </div>
-            )}
 
-            {/* XZ & YZ Orthogonal Views with Shared Z-Crosshair */}
-            <div className="grid-2" style={{ gridTemplateColumns: "1fr 1fr", gap: "0.5rem" }}>
-              <div style={{ position: "relative", aspectRatio: "1/1", background: "#040811", borderRadius: 8, overflow: "hidden", border: "1px solid rgba(255,255,255,0.1)" }}>
-                <img
-                  src={showLabels ? currentMeta.xz_labels : currentMeta.xz_raw}
-                  alt="XZ Plane"
-                  style={{ width: "100%", height: "100%", objectFit: "contain" }}
-                />
-                <div style={{ position: "absolute", left: 0, right: 0, top: `${zPct}%`, height: 1.5, background: "#00e5ff", boxShadow: "0 0 6px #00e5ff" }} />
-                <span className="mono" style={{ position: "absolute", top: 4, left: 6, fontSize: "0.65rem", background: "rgba(6,12,24,0.75)", padding: "1px 4px", borderRadius: 3 }}>
-                  XZ
-                </span>
-              </div>
-              <div style={{ position: "relative", aspectRatio: "1/1", background: "#040811", borderRadius: 8, overflow: "hidden", border: "1px solid rgba(255,255,255,0.1)" }}>
-                <img
-                  src={showLabels ? currentMeta.yz_labels : currentMeta.yz_raw}
-                  alt="YZ Plane"
-                  style={{ width: "100%", height: "100%", objectFit: "contain" }}
-                />
-                <div style={{ position: "absolute", left: 0, right: 0, top: `${zPct}%`, height: 1.5, background: "#00e5ff", boxShadow: "0 0 6px #00e5ff" }} />
-                <span className="mono" style={{ position: "absolute", top: 4, left: 6, fontSize: "0.65rem", background: "rgba(6,12,24,0.75)", padding: "1px 4px", borderRadius: 3 }}>
-                  YZ
-                </span>
-              </div>
-            </div>
-
-            {/* Napari-Style Layer Toggles */}
-            <div className="card" style={{ display: "grid", gap: "0.45rem", fontSize: "0.8rem" }}>
-              <div style={{ fontWeight: 600, fontSize: "0.78rem", color: "#00e5ff" }}>
-                NAPARI-STYLE LAYERS
-              </div>
-              <label style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span>Raw Fluorescence</span>
-                <input type="checkbox" checked={showRaw} onChange={(e) => setShowRaw(e.target.checked)} />
-              </label>
-              {(activeSlice?.membrane || activeSlice?.gt) && (
-                <label style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span>{currentMeta.has_membrane_channel ? "Membrane Shell (Ch0)" : "Ground Truth"}</span>
+              {zList.length > 1 && (
+                <label style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
+                  Synchronized Z-Slice Crosshair
                   <input
-                    type="checkbox"
-                    checked={showMembraneOrGt}
-                    onChange={(e) => setShowMembraneOrGt(e.target.checked)}
+                    type="range"
+                    min={0}
+                    max={zList.length - 1}
+                    value={sliceIdx}
+                    onChange={(e) => setSliceIdx(parseInt(e.target.value, 10))}
+                    style={{ width: "100%", marginTop: 4 }}
                   />
                 </label>
               )}
-              <label style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span>Instance Labels ({Math.round(labelOpacity * 100)}%)</span>
-                <input type="checkbox" checked={showLabels} onChange={(e) => setShowLabels(e.target.checked)} />
-              </label>
-              {showLabels && (
-                <input
-                  type="range"
-                  min={0.1}
-                  max={1}
-                  step={0.05}
-                  value={labelOpacity}
-                  onChange={(e) => setLabelOpacity(parseFloat(e.target.value))}
-                />
-              )}
-              {activeSlice?.bd && (
-                <>
+
+              {/* Large XY Plane (Left) + Stacked XZ & YZ Planes (Right) */}
+              <div style={{ display: "grid", gridTemplateColumns: "1.65fr 1fr", gap: "0.65rem", alignItems: "start" }}>
+                {activeSlice && (
+                  <div style={{ position: "relative", width: "100%", aspectRatio: "1/1", background: "#040811", borderRadius: 10, overflow: "hidden", border: "1px solid rgba(56,189,248,0.25)" }}>
+                    {showRaw && (
+                      <img
+                        src={activeSlice.raw}
+                        alt="XY Raw"
+                        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain" }}
+                      />
+                    )}
+                    {showMembraneOrGt && (activeSlice.membrane || activeSlice.gt) && (
+                      <img
+                        src={activeSlice.membrane || activeSlice.gt}
+                        alt="Channel/GT"
+                        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", opacity: 0.6, mixBlendMode: "screen" }}
+                      />
+                    )}
+                    {showLabels && (
+                      <img
+                        src={activeSlice.labels}
+                        alt="XY Labels"
+                        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", opacity: labelOpacity, mixBlendMode: "screen" }}
+                      />
+                    )}
+                    {showBoundary && activeSlice.bd && (
+                      <img
+                        src={activeSlice.bd}
+                        alt="XY Boundary"
+                        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", opacity: boundaryOpacity, mixBlendMode: "screen" }}
+                      />
+                    )}
+                    {showError && activeSlice.error && (
+                      <img
+                        src={activeSlice.error}
+                        alt="XY Error"
+                        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", opacity: 0.85 }}
+                      />
+                    )}
+                    <span className="mono" style={{ position: "absolute", top: 8, left: 10, fontSize: "0.72rem", background: "rgba(6,12,24,0.8)", padding: "2px 7px", borderRadius: 4 }}>
+                      XY Plane
+                    </span>
+                  </div>
+                )}
+
+                <div style={{ display: "grid", gap: "0.65rem" }}>
+                  <div style={{ position: "relative", aspectRatio: "1/1", background: "#040811", borderRadius: 10, overflow: "hidden", border: "1px solid rgba(255,255,255,0.12)" }}>
+                    <img
+                      src={showLabels ? currentMeta.xz_labels : currentMeta.xz_raw}
+                      alt="XZ Plane"
+                      style={{ width: "100%", height: "100%", objectFit: "contain" }}
+                    />
+                    <div style={{ position: "absolute", left: 0, right: 0, top: `${zPct}%`, height: 1.5, background: "#00e5ff", boxShadow: "0 0 6px #00e5ff" }} />
+                    <span className="mono" style={{ position: "absolute", top: 6, left: 8, fontSize: "0.68rem", background: "rgba(6,12,24,0.8)", padding: "1px 5px", borderRadius: 3 }}>
+                      XZ
+                    </span>
+                  </div>
+                  <div style={{ position: "relative", aspectRatio: "1/1", background: "#040811", borderRadius: 10, overflow: "hidden", border: "1px solid rgba(255,255,255,0.12)" }}>
+                    <img
+                      src={showLabels ? currentMeta.yz_labels : currentMeta.yz_raw}
+                      alt="YZ Plane"
+                      style={{ width: "100%", height: "100%", objectFit: "contain" }}
+                    />
+                    <div style={{ position: "absolute", left: 0, right: 0, top: `${zPct}%`, height: 1.5, background: "#00e5ff", boxShadow: "0 0 6px #00e5ff" }} />
+                    <span className="mono" style={{ position: "absolute", top: 6, left: 8, fontSize: "0.68rem", background: "rgba(6,12,24,0.8)", padding: "1px 5px", borderRadius: 3 }}>
+                      YZ
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Compact Napari-Style Layer Toggles */}
+              <div className="card" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(175px, 1fr))", gap: "0.55rem 1rem", fontSize: "0.8rem" }}>
+                <label style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <span>Raw Fluorescence</span>
+                  <input type="checkbox" checked={showRaw} onChange={(e) => setShowRaw(e.target.checked)} />
+                </label>
+                {(activeSlice?.membrane || activeSlice?.gt) && (
                   <label style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <span>Boundary Map (Amber)</span>
+                    <span>{currentMeta.has_membrane_channel ? "Membrane Shell (Ch0)" : "Ground Truth"}</span>
+                    <input
+                      type="checkbox"
+                      checked={showMembraneOrGt}
+                      onChange={(e) => setShowMembraneOrGt(e.target.checked)}
+                    />
+                  </label>
+                )}
+                <label style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <span>Labels ({Math.round(labelOpacity * 100)}%)</span>
+                  <input type="checkbox" checked={showLabels} onChange={(e) => setShowLabels(e.target.checked)} />
+                </label>
+                {showLabels && (
+                  <input
+                    type="range"
+                    min={0.1}
+                    max={1}
+                    step={0.05}
+                    value={labelOpacity}
+                    onChange={(e) => setLabelOpacity(parseFloat(e.target.value))}
+                  />
+                )}
+                {activeSlice?.bd && (
+                  <label style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <span>Boundary (Amber)</span>
                     <input
                       type="checkbox"
                       checked={showBoundary}
                       onChange={(e) => setShowBoundary(e.target.checked)}
                     />
                   </label>
-                  {showBoundary && (
-                    <input
-                      type="range"
-                      min={0.1}
-                      max={1}
-                      step={0.05}
-                      value={boundaryOpacity}
-                      onChange={(e) => setBoundaryOpacity(parseFloat(e.target.value))}
-                    />
-                  )}
-                </>
-              )}
-              {activeSlice?.error && (
-                <label style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span>Error Map (TP/FP/FN)</span>
-                  <input
-                    type="checkbox"
-                    checked={showError}
-                    onChange={(e) => setShowError(e.target.checked)}
-                  />
-                </label>
-              )}
-            </div>
-          </section>
-
-          {/* CENTER: Hero 3D Interactive Scene */}
-          <section className="panel" style={{ display: "grid", gap: "0.75rem" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
-              <h2 style={{ fontSize: "0.95rem", fontWeight: 600 }}>
-                3D Instance Scene ({instances.length - hiddenIds.size} visible)
-              </h2>
-              <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap" }}>
-                {(["instance", "glass", "volume"] as ColorMode3D[]).map((mode) => (
-                  <button
-                    key={mode}
-                    className={`btn ${colorMode === mode ? "btn-active" : ""}`}
-                    style={{ padding: "0.3rem 0.6rem", fontSize: "0.75rem" }}
-                    onClick={() => setColorMode(mode)}
-                  >
-                    {mode === "instance" && "Individual Colors"}
-                    {mode === "glass" && "Glass Shells"}
-                    {mode === "volume" && "Color by Volume"}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <Nucleus3DViewer
-              instances={instances}
-              hiddenIds={hiddenIds}
-              selectedId={selectedId}
-              onSelectInstance={setSelectedId}
-              colorMode={colorMode}
-              opacity={opacity}
-              pointSize={pointSize}
-            />
-
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.75rem", fontSize: "0.78rem", color: "var(--text-muted)" }}>
-              <span>Click any nucleus in 3D to inspect · Drag to rotate · Scroll to zoom</span>
-              <div style={{ display: "flex", gap: "0.85rem" }}>
-                <label>
-                  Opacity ({opacity.toFixed(2)}){" "}
+                )}
+                {showBoundary && activeSlice?.bd && (
                   <input
                     type="range"
-                    min={0.2}
+                    min={0.1}
                     max={1}
                     step={0.05}
-                    value={opacity}
-                    onChange={(e) => setOpacity(parseFloat(e.target.value))}
+                    value={boundaryOpacity}
+                    onChange={(e) => setBoundaryOpacity(parseFloat(e.target.value))}
                   />
-                </label>
-                <label>
-                  Size ({pointSize.toFixed(3)}){" "}
-                  <input
-                    type="range"
-                    min={0.015}
-                    max={0.075}
-                    step={0.005}
-                    value={pointSize}
-                    onChange={(e) => setPointSize(parseFloat(e.target.value))}
-                  />
-                </label>
+                )}
+                {activeSlice?.error && (
+                  <label style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <span>Error Map</span>
+                    <input
+                      type="checkbox"
+                      checked={showError}
+                      onChange={(e) => setShowError(e.target.checked)}
+                    />
+                  </label>
+                )}
               </div>
-            </div>
-          </section>
+            </section>
 
-          {/* RIGHT: Selected Nucleus Analytics & Instance List */}
-          <section className="panel" style={{ display: "grid", gap: "0.75rem", maxHeight: 680, overflowY: "auto" }}>
+            {/* RIGHT 50%: Hero 3D Interactive Scene */}
+            <section className="panel" style={{ display: "grid", gap: "0.75rem", alignContent: "start" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
+                <h2 style={{ fontSize: "1rem", fontWeight: 600 }}>
+                  3D Instance Scene ({instances.length - hiddenIds.size} visible)
+                </h2>
+                <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap" }}>
+                  {(["instance", "glass", "volume"] as ColorMode3D[]).map((mode) => (
+                    <button
+                      key={mode}
+                      className={`btn ${colorMode === mode ? "btn-active" : ""}`}
+                      style={{ padding: "0.32rem 0.65rem", fontSize: "0.76rem" }}
+                      onClick={() => setColorMode(mode)}
+                    >
+                      {mode === "instance" && "Individual Colors"}
+                      {mode === "glass" && "Glass Shells"}
+                      {mode === "volume" && "Color by Volume"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <Nucleus3DViewer
+                instances={instances}
+                hiddenIds={hiddenIds}
+                selectedId={selectedId}
+                onSelectInstance={setSelectedId}
+                colorMode={colorMode}
+                opacity={opacity}
+                pointSize={pointSize}
+              />
+
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.75rem", fontSize: "0.8rem", color: "var(--text-muted)" }}>
+                <span>Click any nucleus in 3D to inspect · Drag to rotate · Scroll to zoom</span>
+                <div style={{ display: "flex", gap: "0.85rem" }}>
+                  <label>
+                    Opacity ({opacity.toFixed(2)}){" "}
+                    <input
+                      type="range"
+                      min={0.2}
+                      max={1}
+                      step={0.05}
+                      value={opacity}
+                      onChange={(e) => setOpacity(parseFloat(e.target.value))}
+                    />
+                  </label>
+                  <label>
+                    Size ({pointSize.toFixed(3)}){" "}
+                    <input
+                      type="range"
+                      min={0.015}
+                      max={0.075}
+                      step={0.005}
+                      value={pointSize}
+                      onChange={(e) => setPointSize(parseFloat(e.target.value))}
+                    />
+                  </label>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          {/* BOTTOM FULL-WIDTH: Selected Nucleus Inspector & Instance Grid */}
+          <section className="panel" style={{ display: "grid", gap: "0.75rem" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <h2 style={{ fontSize: "0.95rem", fontWeight: 600 }}>Nucleus Inspector</h2>
+              <h2 style={{ fontSize: "0.95rem", fontWeight: 600 }}>Nucleus Inspector &amp; Instance List</h2>
               <button
                 className="btn"
                 style={{ padding: "0.25rem 0.55rem", fontSize: "0.74rem" }}
@@ -879,7 +870,7 @@ export default function NucleoScopeWorkstation() {
                   setHiddenIds(new Set());
                 }}
               >
-                Reset
+                Reset Selection
               </button>
             </div>
 
@@ -893,11 +884,10 @@ export default function NucleoScopeWorkstation() {
                     Conf: {selectedNucleus.boundary_confidence ?? 0.92}
                   </span>
                 </div>
-                <div className="mono" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.35rem", fontSize: "0.76rem" }}>
+                <div className="mono" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: "0.45rem", fontSize: "0.78rem" }}>
                   <div>Volume: <b>{selectedNucleus.volume_um3.toFixed(1)} µm³</b></div>
                   <div>Sphericity: <b>{selectedNucleus.sphericity ?? "—"}</b></div>
                   <div>NN Dist: <b>{selectedNucleus.nearest_neighbor_um ?? selectedNucleus.nn_distance_um ?? "—"} µm</b></div>
-                  <div>N/C Ratio: <b>{selectedNucleus.nc_ratio ?? "—"}</b></div>
                   <div>Solidity: <b>{selectedNucleus.solidity}</b></div>
                   <div>Extent: <b>{selectedNucleus.extent}</b></div>
                   {selectedNucleus.cell_cycle_state && (
@@ -918,7 +908,7 @@ export default function NucleoScopeWorkstation() {
               </div>
             )}
 
-            <div style={{ display: "grid", gap: "0.35rem" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(175px, 1fr))", gap: "0.45rem", maxHeight: 240, overflowY: "auto" }}>
               {instances.slice(0, 60).map((inst) => {
                 const isHidden = hiddenIds.has(inst.label_id);
                 const isSel = selectedId === inst.label_id;

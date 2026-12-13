@@ -34,9 +34,22 @@ body {
 }
 
 .container {
-  max-width: 1400px;
+  max-width: 100%;
   margin: 0 auto;
-  padding: 1.5rem;
+  padding: 1rem 1.5rem;
+}
+
+.workstation-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  align-items: stretch;
+}
+
+@media (max-width: 1024px) {
+  .workstation-split {
+    grid-template-columns: 1fr;
+  }
 }
 
 .panel {

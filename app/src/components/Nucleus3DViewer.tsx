@@ -231,7 +231,7 @@ export default function Nucleus3DViewer({
       ref={mountRef}
       style={{
         width: "100%",
-        height: "520px",
+        height: "680px",
         borderRadius: "10px",
         overflow: "hidden",
         border: "1px solid rgba(56, 189, 248, 0.22)",
