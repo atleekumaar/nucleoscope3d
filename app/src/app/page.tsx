@@ -76,6 +76,17 @@ interface LowSnrRow {
   detected_nuclei: number;
 }
 
+interface StressTestRow {
+  condition: string;
+  method: string;
+  dice: number;
+  aji: number;
+  pq: number;
+  f1: number;
+  detected_nuclei: number;
+  gt_nuclei: number;
+}
+
 interface BenchmarkSummary {
   hardware: {
     gpu: string;
@@ -91,6 +102,8 @@ interface BenchmarkSummary {
   benchmark_volume: VolumeMeta;
   benchmarks: BenchmarkRow[];
   low_snr_stress_test?: LowSnrRow[];
+  stress_tests?: StressTestRow[];
+  stress_test_slices?: Record<string, string>;
 }
 
 type DatasetKey = "cells3d" | "celegans" | "benchmark";
@@ -558,9 +571,9 @@ export default function NucleoScopeWorkstation() {
                 </div>
                 <div className="mono" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.35rem", fontSize: "0.76rem" }}>
                   <div>Volume: <b>{selectedNucleus.volume_um3.toFixed(1)} µm³</b></div>
-                  <div>Voxels: <b>{selectedNucleus.voxel_count}</b></div>
-                  <div>Surface: <b>{selectedNucleus.surface_voxels ?? "—"} vox</b></div>
-                  <div>NN Dist: <b>{selectedNucleus.nn_distance_um ?? "—"} µm</b></div>
+                  <div>Sphericity: <b>{selectedNucleus.sphericity ?? "—"}</b></div>
+                  <div>NN Dist: <b>{selectedNucleus.nearest_neighbor_um ?? selectedNucleus.nn_distance_um ?? "—"} µm</b></div>
+                  <div>N/C Ratio: <b>{selectedNucleus.nc_ratio ?? "—"}</b></div>
                   <div>Solidity: <b>{selectedNucleus.solidity}</b></div>
                   <div>Extent: <b>{selectedNucleus.extent}</b></div>
                 </div>
@@ -693,6 +706,60 @@ export default function NucleoScopeWorkstation() {
               </tbody>
             </table>
           </div>
+
+          {data.stress_tests && data.stress_test_slices && (
+            <div className="panel" style={{ display: "grid", gap: "0.9rem" }}>
+              <div>
+                <h2 style={{ fontSize: "1rem", fontWeight: 600, marginBottom: "0.25rem" }}>
+                  VBC Live-Imaging Stress Test: Low-Phototoxicity (Low-SNR) &amp; 2× Z-Anisotropy
+                </h2>
+                <p style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}>
+                  Evaluated under reduced laser power (Poisson-Gaussian noise σ=0.14) and coarser Z-stepping (dz = 4.0 µm).
+                </p>
+              </div>
+              <div className="grid-4">
+                {[
+                  { title: "Low-SNR Raw (σ=0.14)", src: data.stress_test_slices.xy_low_snr_raw },
+                  { title: "Classical Watershed", src: data.stress_test_slices.xy_low_snr_classical },
+                  { title: "MONAI SegResNet3D", src: data.stress_test_slices.xy_low_snr_monai },
+                  { title: "Boundary-Aware ResUNet3D", src: data.stress_test_slices.xy_low_snr_resunet },
+                ].map((c) => (
+                  <div className="card" key={c.title} style={{ padding: "0.55rem" }}>
+                    <div style={{ fontSize: "0.76rem", fontWeight: 600, marginBottom: "0.35rem" }}>{c.title}</div>
+                    <img src={c.src} alt={c.title} className="slice-img" />
+                  </div>
+                ))}
+              </div>
+              <div style={{ overflowX: "auto" }}>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Condition</th>
+                      <th>Method</th>
+                      <th>Dice</th>
+                      <th>AJI</th>
+                      <th>PQ</th>
+                      <th>F1</th>
+                      <th>Detected / GT</th>
+                    </tr>
+                  </thead>
+                  <tbody className="mono">
+                    {data.stress_tests.map((row, idx) => (
+                      <tr key={idx}>
+                        <td style={{ fontFamily: "inherit" }}>{row.condition}</td>
+                        <td style={{ fontFamily: "inherit", fontWeight: 600 }}>{row.method}</td>
+                        <td style={{ color: "#00e5ff" }}>{row.dice.toFixed(4)}</td>
+                        <td style={{ color: "#ffb300" }}>{row.aji.toFixed(4)}</td>
+                        <td style={{ color: "#34d399" }}>{row.pq.toFixed(4)}</td>
+                        <td>{row.f1.toFixed(4)}</td>
+                        <td>{row.detected_nuclei} / {row.gt_nuclei}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
 
           {data.low_snr_stress_test && (
             <div className="panel" style={{ overflowX: "auto" }}>

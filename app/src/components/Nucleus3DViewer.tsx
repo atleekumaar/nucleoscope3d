@@ -15,6 +15,9 @@ export interface NucleusInstance3D {
   surface_voxels?: number;
   boundary_confidence?: number;
   nn_distance_um?: number;
+  nearest_neighbor_um?: number;
+  sphericity?: number;
+  nc_ratio?: number | null;
   color_rgb: number[];
   points_xyz: number[][];
 }

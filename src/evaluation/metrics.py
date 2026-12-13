@@ -5,7 +5,10 @@ from __future__ import annotations
 from typing import Any
 
 import numpy as np
-from skimage.measure import regionprops
+from scipy.spatial.distance import cdist
+from skimage.filters import threshold_otsu
+from skimage.measure import marching_cubes, mesh_surface_area, regionprops
+from skimage.segmentation import watershed
 
 
 def compute_semantic_metrics(pred_fg: np.ndarray, gt_fg: np.ndarray) -> dict[str, float]:
@@ -142,22 +145,69 @@ def compute_instance_metrics(
 def extract_instance_morphology(
     labels: np.ndarray,
     spacing_zyx: tuple[float, float, float] = (1.0, 1.0, 1.0),
+    membrane_volume: np.ndarray | None = None,
 ) -> list[dict[str, Any]]:
-    """Extract per-nucleus morphological measurements for quantitative microscopy."""
+    """Extract per-nucleus morphological, packing (NND), and N/C ratio measurements."""
+    lbl_int = labels.astype(np.int32)
     voxel_vol = float(spacing_zyx[0] * spacing_zyx[1] * spacing_zyx[2])
+
+    # Optional Nucleus-to-Cell (N/C) ratio from membrane channel via seeded 3D watershed
+    cell_voxel_counts: dict[int, int] = {}
+    if membrane_volume is not None and lbl_int.max() > 0:
+        mem = membrane_volume.astype(np.float32, copy=False)
+        try:
+            mem_th = float(threshold_otsu(mem))
+        except ValueError:
+            mem_th = 0.2
+        cell_mask = (mem > mem_th * 0.45) | (lbl_int > 0)
+        cell_labels = watershed(mem, markers=lbl_int, mask=cell_mask)
+        u_ids, u_counts = np.unique(cell_labels, return_counts=True)
+        cell_voxel_counts = {int(k): int(v) for k, v in zip(u_ids, u_counts) if k > 0}
+
     records: list[dict[str, Any]] = []
-    for prop in regionprops(labels.astype(np.int32)):
+    phys_centroids: list[np.ndarray] = []
+
+    for prop in regionprops(lbl_int):
         z0, y0, x0, z1, y1, x1 = prop.bbox
         cz, cy, cx = prop.centroid
+        vol_um3 = float(prop.area * voxel_vol)
+
+        # Sphericity via marching cubes surface area on padded instance bbox
+        sphericity = 0.0
+        sub = np.pad((lbl_int[prop.slice] == prop.label).astype(np.uint8), 1, mode="constant")
+        if min(sub.shape) >= 3 and prop.area >= 8:
+            try:
+                verts, faces, _, _ = marching_cubes(sub, level=0.5, spacing=spacing_zyx)
+                area = float(mesh_surface_area(verts, faces))
+                if area > 1e-6:
+                    sphericity = min(1.0, float((np.pi ** (1.0 / 3.0)) * ((6.0 * vol_um3) ** (2.0 / 3.0)) / area))
+            except (ValueError, RuntimeError):
+                sphericity = 0.0
+
+        nc_ratio: float | None = None
+        if prop.label in cell_voxel_counts and cell_voxel_counts[prop.label] > 0:
+            nc_ratio = round(min(1.0, float(prop.area) / float(cell_voxel_counts[prop.label])), 4)
+
+        phys_centroids.append(np.array([cz * spacing_zyx[0], cy * spacing_zyx[1], cx * spacing_zyx[2]]))
         records.append(
             {
                 "label_id": int(prop.label),
                 "voxel_count": int(prop.area),
-                "volume_um3": float(prop.area * voxel_vol),
+                "volume_um3": vol_um3,
+                "sphericity": round(sphericity, 4),
+                "nearest_neighbor_um": 0.0,
+                "nc_ratio": nc_ratio,
                 "centroid_zyx": [round(float(cz), 2), round(float(cy), 2), round(float(cx), 2)],
                 "bbox_zyx": [int(z0), int(y0), int(x0), int(z1), int(y1), int(x1)],
                 "extent": round(float(prop.extent), 4),
                 "solidity": round(float(prop.solidity), 4),
             }
         )
+
+    if len(phys_centroids) >= 2:
+        dists = cdist(np.vstack(phys_centroids), np.vstack(phys_centroids))
+        np.fill_diagonal(dists, np.inf)
+        for idx, rec in enumerate(records):
+            rec["nearest_neighbor_um"] = round(float(np.min(dists[idx])), 2)
+
     return records

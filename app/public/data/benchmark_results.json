@@ -419,5 +419,103 @@
       "peak_vram_mb": 44.12,
       "params": 357956
     }
-  ]
+  ],
+  "stress_tests": [
+    {
+      "condition": "High-SNR (1x Z, Baseline)",
+      "method": "Classical Otsu + Watershed",
+      "dice": 1.0,
+      "aji": 0.6619,
+      "pq": 0.7,
+      "f1": 0.8,
+      "detected_nuclei": 11,
+      "gt_nuclei": 14
+    },
+    {
+      "condition": "High-SNR (1x Z, Baseline)",
+      "method": "MONAI SegResNet3D",
+      "dice": 0.9988,
+      "aji": 0.617,
+      "pq": 0.5955,
+      "f1": 0.72,
+      "detected_nuclei": 11,
+      "gt_nuclei": 14
+    },
+    {
+      "condition": "High-SNR (1x Z, Baseline)",
+      "method": "Boundary-Aware ResUNet3D",
+      "dice": 1.0,
+      "aji": 0.7475,
+      "pq": 0.7376,
+      "f1": 0.8148,
+      "detected_nuclei": 13,
+      "gt_nuclei": 14
+    },
+    {
+      "condition": "Low-SNR (Phototoxicity \u03c3=0.14)",
+      "method": "Classical Otsu + Watershed",
+      "dice": 0.9932,
+      "aji": 0.6969,
+      "pq": 0.7144,
+      "f1": 0.8462,
+      "detected_nuclei": 12,
+      "gt_nuclei": 14
+    },
+    {
+      "condition": "Low-SNR (Phototoxicity \u03c3=0.14)",
+      "method": "MONAI SegResNet3D",
+      "dice": 0.9871,
+      "aji": 0.3401,
+      "pq": 0.235,
+      "f1": 0.2727,
+      "detected_nuclei": 8,
+      "gt_nuclei": 14
+    },
+    {
+      "condition": "Low-SNR (Phototoxicity \u03c3=0.14)",
+      "method": "Boundary-Aware ResUNet3D",
+      "dice": 0.9958,
+      "aji": 0.7315,
+      "pq": 0.7261,
+      "f1": 0.8148,
+      "detected_nuclei": 13,
+      "gt_nuclei": 14
+    },
+    {
+      "condition": "Anisotropic (2x Z-Downsampled)",
+      "method": "Classical Otsu + Watershed",
+      "dice": 1.0,
+      "aji": 0.6363,
+      "pq": 0.7082,
+      "f1": 0.88,
+      "detected_nuclei": 11,
+      "gt_nuclei": 14
+    },
+    {
+      "condition": "Anisotropic (2x Z-Downsampled)",
+      "method": "MONAI SegResNet3D",
+      "dice": 0.999,
+      "aji": 0.4695,
+      "pq": 0.5985,
+      "f1": 0.75,
+      "detected_nuclei": 10,
+      "gt_nuclei": 14
+    },
+    {
+      "condition": "Anisotropic (2x Z-Downsampled)",
+      "method": "Boundary-Aware ResUNet3D",
+      "dice": 1.0,
+      "aji": 0.707,
+      "pq": 0.7323,
+      "f1": 0.8889,
+      "detected_nuclei": 13,
+      "gt_nuclei": 14
+    }
+  ],
+  "stress_test_slices": {
+    "xy_low_snr_raw": "/data/benchmark/slices/xy_low_snr_raw.png",
+    "xy_low_snr_classical": "/data/benchmark/slices/xy_low_snr_classical.png",
+    "xy_low_snr_monai": "/data/benchmark/slices/xy_low_snr_monai.png",
+    "xy_low_snr_resunet": "/data/benchmark/slices/xy_low_snr_resunet.png"
+  }
 }

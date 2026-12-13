@@ -49,7 +49,12 @@ def test_touching_nuclei_reconstruction_methods() -> None:
 
 def test_morphology_extraction() -> None:
     gt = _make_touching_nuclei()
-    morph = extract_instance_morphology(gt, spacing_zyx=(2.0, 0.5, 0.5))
+    membrane = np.zeros_like(gt, dtype=np.float32)
+    membrane[gt == 0] = 0.8
+    morph = extract_instance_morphology(gt, spacing_zyx=(2.0, 0.5, 0.5), membrane_volume=membrane)
     assert len(morph) == 2
     assert morph[0]["voxel_count"] > 0
     assert morph[0]["volume_um3"] == morph[0]["voxel_count"] * 0.5
+    assert 0.0 < morph[0]["sphericity"] <= 1.0
+    assert morph[0]["nearest_neighbor_um"] > 0.0
+    assert morph[0]["nc_ratio"] is not None and 0.0 < morph[0]["nc_ratio"] <= 1.0
