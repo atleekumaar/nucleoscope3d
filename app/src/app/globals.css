@@ -2,12 +2,12 @@
   --bg-navy: #0B0F19;
   --bg-panel: #131A2A;
   --bg-card: #131A2A;
-  --border-subtle: rgba(20, 184, 166, 0.22);
+  --border-subtle: rgba(20, 184, 166, 0.2);
   --accent-cyan: #14B8A6;
   --accent-amber: #F59E0B;
   --accent-emerald: #14B8A6;
   --text-primary: #E2E8F0;
-  --text-muted: #94a3b8;
+  --text-muted: #94A3B8;
 }
 
 * {
@@ -19,7 +19,7 @@
 html,
 body {
   background-color: var(--bg-navy);
-  background-image: radial-gradient(circle at 15% 10%, rgba(20, 184, 166, 0.09), transparent 38%),
+  background-image: radial-gradient(circle at 15% 10%, rgba(20, 184, 166, 0.08), transparent 38%),
     radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.05), transparent 36%);
   color: var(--text-primary);
   font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -134,7 +134,7 @@ body {
 }
 
 .btn-active {
-  background: rgba(0, 229, 255, 0.14);
+  background: rgba(20, 184, 166, 0.16);
   border-color: var(--accent-cyan);
   color: var(--accent-cyan);
 }
@@ -170,7 +170,7 @@ body {
   width: 100%;
   aspect-ratio: 1 / 1;
   object-fit: contain;
-  background: #040811;
+  background: #0B0F19;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 8px;
   image-rendering: pixelated;
@@ -195,7 +195,7 @@ th {
   font-size: 0.78rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  background: rgba(15, 23, 42, 0.95);
+  background: #131A2A;
   position: sticky;
   top: 0;
   z-index: 1;
@@ -206,25 +206,25 @@ tbody tr {
 }
 
 tbody tr:hover {
-  background: rgba(56, 189, 248, 0.04);
+  background: rgba(20, 184, 166, 0.05);
 }
 
 .row-winner {
-  border-left: 2px solid #34d399;
-  background: rgba(16, 185, 129, 0.05);
+  border-left: 2px solid #14B8A6;
+  background: rgba(20, 184, 166, 0.07);
 }
 
 .row-winner:hover {
-  background: rgba(16, 185, 129, 0.09);
+  background: rgba(20, 184, 166, 0.11);
 }
 
 .sticky-return-bar {
   position: sticky;
   top: 0;
   z-index: 30;
-  background: rgba(6, 9, 19, 0.88);
+  background: rgba(11, 15, 25, 0.9);
   backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(30, 41, 59, 0.9);
+  border-bottom: 1px solid rgba(20, 184, 166, 0.2);
   padding: 0.6rem 1.5rem;
   display: flex;
   justify-content: space-between;
@@ -236,9 +236,9 @@ tbody tr:hover {
   position: sticky;
   top: 0;
   z-index: 30;
-  background: rgba(6, 9, 19, 0.85);
+  background: rgba(11, 15, 25, 0.9);
   backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(30, 41, 59, 0.9);
+  border-bottom: 1px solid rgba(20, 184, 166, 0.2);
 }
 
 .landing-nav-inner {
@@ -272,8 +272,8 @@ tbody tr:hover {
   padding: 0.7rem 1.25rem;
   border-radius: 10px;
   border: none;
-  background: linear-gradient(135deg, #06b6d4, #10b981);
-  color: #041018;
+  background: linear-gradient(135deg, #14B8A6, #0D9488);
+  color: #0B0F19;
   font-weight: 700;
   font-size: 0.9rem;
   cursor: pointer;
@@ -291,8 +291,8 @@ tbody tr:hover {
   gap: 0.5rem;
   padding: 0.68rem 1.15rem;
   border-radius: 10px;
-  border: 1px solid rgba(6, 182, 212, 0.4);
-  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(20, 184, 166, 0.4);
+  background: #131A2A;
   color: var(--text-primary);
   font-weight: 600;
   font-size: 0.88rem;
@@ -301,8 +301,8 @@ tbody tr:hover {
 }
 
 .btn-secondary-cta:hover {
-  border-color: #06b6d4;
-  color: #06b6d4;
+  border-color: #14B8A6;
+  color: #14B8A6;
 }
 
 .dataset-launch-card {

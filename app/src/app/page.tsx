@@ -313,7 +313,7 @@ export default function NucleoScopeWorkstation() {
         <nav className="landing-nav">
           <div className="landing-nav-inner">
             <div style={{ display: "flex", alignItems: "center", gap: "0.65rem", flexWrap: "wrap" }}>
-              <Microscope size={22} color="#06b6d4" />
+              <Microscope size={22} color="#14B8A6" />
               <span style={{ fontSize: "1.15rem", fontWeight: 700, letterSpacing: "-0.02em" }}>
                 NucleoScope3D
               </span>
@@ -323,9 +323,9 @@ export default function NucleoScopeWorkstation() {
                   fontSize: "0.7rem",
                   padding: "0.15rem 0.55rem",
                   borderRadius: "999px",
-                  background: "rgba(6, 182, 212, 0.12)",
-                  color: "#06b6d4",
-                  border: "1px solid rgba(6, 182, 212, 0.3)",
+                  background: "rgba(20, 184, 166, 0.12)",
+                  color: "#14B8A6",
+                  border: "1px solid rgba(20, 184, 166, 0.3)",
                 }}
               >
                 VBC BioOptics · FP16 MONAI + PyTorch
@@ -362,7 +362,7 @@ export default function NucleoScopeWorkstation() {
                   padding: "0.22rem 0.7rem",
                   borderRadius: "999px",
                   background: "rgba(16, 185, 129, 0.12)",
-                  color: "#34d399",
+                  color: "#14B8A6",
                   border: "1px solid rgba(16, 185, 129, 0.3)",
                 }}
               >
@@ -390,15 +390,15 @@ export default function NucleoScopeWorkstation() {
 
               <div id="key-highlights" className="grid-3" style={{ gap: "0.75rem", paddingTop: "0.4rem" }}>
                 <div className="card" style={{ padding: "0.75rem" }}>
-                  <div className="mono" style={{ fontSize: "1.2rem", fontWeight: 700, color: "#34d399" }}>0.7566 Best PQ</div>
+                  <div className="mono" style={{ fontSize: "1.2rem", fontWeight: 700, color: "#14B8A6" }}>0.7566 Best PQ</div>
                   <div style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>Gradient-Flow Grouping</div>
                 </div>
                 <div className="card" style={{ padding: "0.75rem" }}>
-                  <div className="mono" style={{ fontSize: "1.2rem", fontWeight: 700, color: "#06b6d4" }}>357.9K Parameters</div>
+                  <div className="mono" style={{ fontSize: "1.2rem", fontWeight: 700, color: "#14B8A6" }}>357.9K Parameters</div>
                   <div style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>3.2× lighter than SegResNet3D</div>
                 </div>
                 <div className="card" style={{ padding: "0.75rem" }}>
-                  <div className="mono" style={{ fontSize: "1.2rem", fontWeight: 700, color: "#ffb300" }}>44.12 MB Peak VRAM</div>
+                  <div className="mono" style={{ fontSize: "1.2rem", fontWeight: 700, color: "#F59E0B" }}>44.12 MB Peak VRAM</div>
                   <div style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>FP16 AMP on RTX 4050</div>
                 </div>
               </div>
@@ -406,7 +406,7 @@ export default function NucleoScopeWorkstation() {
 
             {/* Right Column: Quick-Launch Card */}
             <div className="panel" style={{ display: "grid", gap: "0.85rem" }}>
-              <div className="mono" style={{ fontSize: "0.74rem", color: "#06b6d4", letterSpacing: "0.06em", fontWeight: 600 }}>
+              <div className="mono" style={{ fontSize: "0.74rem", color: "#14B8A6", letterSpacing: "0.06em", fontWeight: 600 }}>
                 AVAILABLE DATASETS &amp; MODULES
               </div>
               <button
@@ -419,7 +419,7 @@ export default function NucleoScopeWorkstation() {
                     Dual-channel Nuclei + Membrane · {data.cells3d.shape_zyx.join("×")} · {data.cells3d.num_nuclei} nuclei
                   </div>
                 </div>
-                <ArrowRight size={16} color="#06b6d4" />
+                <ArrowRight size={16} color="#14B8A6" />
               </button>
 
               <button
@@ -432,7 +432,7 @@ export default function NucleoScopeWorkstation() {
                     Dense embryonic nuclei · {data.celegans.shape_zyx.join("×")} · {data.celegans.num_nuclei} instances
                   </div>
                 </div>
-                <ArrowRight size={16} color="#06b6d4" />
+                <ArrowRight size={16} color="#14B8A6" />
               </button>
 
               <button
@@ -445,7 +445,7 @@ export default function NucleoScopeWorkstation() {
                     Anisotropic 2×0.5×0.5 µm · {data.benchmark_volume.shape_zyx.join("×")} · Ground Truth + Error Maps
                   </div>
                 </div>
-                <ArrowRight size={16} color="#06b6d4" />
+                <ArrowRight size={16} color="#14B8A6" />
               </button>
             </div>
           </section>
@@ -462,33 +462,33 @@ export default function NucleoScopeWorkstation() {
             </div>
             <div className="grid-3">
               <div className="panel" style={{ display: "grid", gap: "0.5rem" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "#06b6d4", fontWeight: 600 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "#14B8A6", fontWeight: 600 }}>
                   <Layers size={18} /> Touching Nuclei Separation
                 </div>
                 <p style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>
                   Classical Otsu + Watershed merges adjacent nuclei (<span className="mono">11/14</span> detected).
-                  Multi-Task Boundary-Aware ResUNet3D separates <span className="mono">13/14</span> (<span className="mono" style={{ color: "#ffb300" }}>0.7475 AJI</span>),
-                  while Gradient-Flow Grouping reaches <span className="mono" style={{ color: "#34d399" }}>0.7566 PQ</span>.
+                  Multi-Task Boundary-Aware ResUNet3D separates <span className="mono">13/14</span> (<span className="mono" style={{ color: "#F59E0B" }}>0.7475 AJI</span>),
+                  while Gradient-Flow Grouping reaches <span className="mono" style={{ color: "#14B8A6" }}>0.7566 PQ</span>.
                 </p>
               </div>
               <div className="panel" style={{ display: "grid", gap: "0.5rem" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "#34d399", fontWeight: 600 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "#14B8A6", fontWeight: 600 }}>
                   <ShieldCheck size={18} /> Low-Phototoxicity Resilience
                 </div>
                 <p style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>
                   Under low-SNR live-cell noise (<span className="mono">σ=0.14</span>), classical watershed shatters into{" "}
                   <span className="mono">593</span> fragments (<span className="mono">0.0144 PQ</span>). Multi-Task ResUNet3D
-                  holds <span className="mono" style={{ color: "#34d399" }}>0.7558 PQ</span> across <span className="mono">13</span> nuclei.
+                  holds <span className="mono" style={{ color: "#14B8A6" }}>0.7558 PQ</span> across <span className="mono">13</span> nuclei.
                 </p>
               </div>
               <div className="panel" style={{ display: "grid", gap: "0.5rem" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "#ffb300", fontWeight: 600 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "#F59E0B", fontWeight: 600 }}>
                   <Cpu size={18} /> Lightweight 3D+T Efficiency
                 </div>
                 <p style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>
                   Only <span className="mono">357,956</span> params and <span className="mono">44.12 MB</span> peak VRAM vs{" "}
                   <span className="mono">1,176,186</span> params in MONAI SegResNet3D, maintaining{" "}
-                  <span className="mono" style={{ color: "#06b6d4" }}>0.7323 PQ</span> under 2× Z-downsampling.
+                  <span className="mono" style={{ color: "#14B8A6" }}>0.7323 PQ</span> under 2× Z-downsampling.
                 </p>
               </div>
             </div>
@@ -534,7 +534,7 @@ export default function NucleoScopeWorkstation() {
                   </div>
                   <button
                     className="btn"
-                    style={{ width: "fit-content", color: "#06b6d4", borderColor: "rgba(6, 182, 212, 0.35)" }}
+                    style={{ width: "fit-content", color: "#14B8A6", borderColor: "rgba(20, 184, 166, 0.35)" }}
                     onClick={mod.action}
                   >
                     Open Module <ArrowRight size={14} />
@@ -553,8 +553,8 @@ export default function NucleoScopeWorkstation() {
               justifyContent: "space-between",
               alignItems: "center",
               gap: "1rem",
-              background: "linear-gradient(135deg, rgba(6, 182, 212, 0.12), rgba(16, 185, 129, 0.1))",
-              borderColor: "rgba(6, 182, 212, 0.35)",
+              background: "linear-gradient(135deg, rgba(20, 184, 166, 0.12), rgba(16, 185, 129, 0.1))",
+              borderColor: "rgba(20, 184, 166, 0.35)",
             }}
           >
             <div>
@@ -599,7 +599,7 @@ export default function NucleoScopeWorkstation() {
       >
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap" }}>
-            <Microscope size={22} color="#00e5ff" />
+            <Microscope size={22} color="#14B8A6" />
             <h1 style={{ fontSize: "1.35rem", fontWeight: 700, letterSpacing: "-0.02em" }}>
               NucleoScope3D
             </h1>
@@ -609,9 +609,9 @@ export default function NucleoScopeWorkstation() {
                 fontSize: "0.72rem",
                 padding: "0.15rem 0.5rem",
                 borderRadius: "999px",
-                background: "rgba(0, 229, 255, 0.12)",
-                color: "#00e5ff",
-                border: "1px solid rgba(0, 229, 255, 0.3)",
+                background: "rgba(20, 184, 166, 0.12)",
+                color: "#14B8A6",
+                border: "1px solid rgba(20, 184, 166, 0.3)",
               }}
             >
               VBC BioOptics Research Viewer · FP16 MONAI + PyTorch
@@ -681,7 +681,7 @@ export default function NucleoScopeWorkstation() {
             <section className="panel" style={{ display: "grid", gap: "0.85rem", alignContent: "start" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <h2 style={{ fontSize: "1rem", fontWeight: 600 }}>Orthogonal Explorer (XY / XZ / YZ)</h2>
-                <span className="mono" style={{ fontSize: "0.78rem", color: "#00e5ff" }}>
+                <span className="mono" style={{ fontSize: "0.78rem", color: "#14B8A6" }}>
                   Z = {activeSlice?.z ?? 0} / {currentMeta.shape_zyx[0] - 1}
                 </span>
               </div>
@@ -709,7 +709,7 @@ export default function NucleoScopeWorkstation() {
                 </div>
               )}
               {wipeEnabled && (
-                <label style={{ fontSize: "0.76rem", color: "#00e5ff" }}>
+                <label style={{ fontSize: "0.76rem", color: "#14B8A6" }}>
                   Curtain Wipe Position: Raw (Left) ↔ Segmentation Overlay (Right) — {wipePct}%
                   <input
                     type="range"
@@ -722,10 +722,10 @@ export default function NucleoScopeWorkstation() {
                 </label>
               )}
 
-              {/* Large XY Plane (Left) + Stacked XZ & YZ Planes (Right) — exact 680px height matching 3D Scene */}
-              <div style={{ display: "grid", gridTemplateColumns: "1.65fr 1fr", gap: "0.65rem", height: "680px" }}>
+              {/* Large XY Plane (Left) + Stacked XZ & YZ Planes (Right) */}
+              <div style={{ display: "grid", gridTemplateColumns: "1.65fr 1fr", gap: "0.65rem", alignItems: "start" }}>
                 {activeSlice && (
-                  <div style={{ position: "relative", width: "100%", height: "100%", background: "#0B0F19", borderRadius: 10, overflow: "hidden", border: "1px solid rgba(20,184,166,0.28)" }}>
+                  <div style={{ position: "relative", width: "100%", aspectRatio: "1/1", background: "#0B0F19", borderRadius: 10, overflow: "hidden", border: "1px solid rgba(20, 184, 166,0.25)" }}>
                     {showRaw && (
                       <img
                         src={activeSlice.raw}
@@ -777,8 +777,8 @@ export default function NucleoScopeWorkstation() {
                           bottom: 0,
                           left: `${wipePct}%`,
                           width: 2,
-                          background: "#00e5ff",
-                          boxShadow: "0 0 8px #00e5ff",
+                          background: "#14B8A6",
+                          boxShadow: "0 0 8px #14B8A6",
                           pointerEvents: "none",
                         }}
                       />
@@ -792,7 +792,7 @@ export default function NucleoScopeWorkstation() {
                             right: 0,
                             top: `${(selectedNucleus.centroid_zyx[1] / currentMeta.shape_zyx[1]) * 100}%`,
                             height: 1,
-                            background: "rgba(255, 179, 0, 0.75)",
+                            background: "rgba(245, 158, 11, 0.75)",
                             pointerEvents: "none",
                           }}
                         />
@@ -803,38 +803,38 @@ export default function NucleoScopeWorkstation() {
                             bottom: 0,
                             left: `${(selectedNucleus.centroid_zyx[2] / currentMeta.shape_zyx[2]) * 100}%`,
                             width: 1,
-                            background: "rgba(255, 179, 0, 0.75)",
+                            background: "rgba(245, 158, 11, 0.75)",
                             pointerEvents: "none",
                           }}
                         />
                       </>
                     )}
-                    <span className="mono" style={{ position: "absolute", top: 8, left: 10, fontSize: "0.72rem", background: "rgba(6,12,24,0.8)", padding: "2px 7px", borderRadius: 4 }}>
+                    <span className="mono" style={{ position: "absolute", top: 8, left: 10, fontSize: "0.72rem", background: "rgba(11, 15, 25,0.8)", padding: "2px 7px", borderRadius: 4 }}>
                       XY Plane
                     </span>
                   </div>
                 )}
 
-                <div style={{ display: "grid", gridTemplateRows: "1fr 1fr", gap: "0.65rem", height: "100%" }}>
-                  <div style={{ position: "relative", width: "100%", height: "100%", background: "#0B0F19", borderRadius: 10, overflow: "hidden", border: "1px solid rgba(20,184,166,0.2)" }}>
+                <div style={{ display: "grid", gap: "0.65rem" }}>
+                  <div style={{ position: "relative", aspectRatio: "1/1", background: "#0B0F19", borderRadius: 10, overflow: "hidden", border: "1px solid rgba(255,255,255,0.12)" }}>
                     <img
                       src={showLabels ? currentMeta.xz_labels : currentMeta.xz_raw}
                       alt="XZ Plane"
                       style={{ width: "100%", height: "100%", objectFit: "contain" }}
                     />
                     <div style={{ position: "absolute", left: 0, right: 0, top: `${zPct}%`, height: 1.5, background: "#14B8A6", boxShadow: "0 0 6px #14B8A6" }} />
-                    <span className="mono" style={{ position: "absolute", top: 6, left: 8, fontSize: "0.68rem", background: "rgba(11,15,25,0.85)", padding: "1px 5px", borderRadius: 3 }}>
+                    <span className="mono" style={{ position: "absolute", top: 6, left: 8, fontSize: "0.68rem", background: "rgba(11, 15, 25,0.8)", padding: "1px 5px", borderRadius: 3 }}>
                       XZ
                     </span>
                   </div>
-                  <div style={{ position: "relative", width: "100%", height: "100%", background: "#0B0F19", borderRadius: 10, overflow: "hidden", border: "1px solid rgba(20,184,166,0.2)" }}>
+                  <div style={{ position: "relative", aspectRatio: "1/1", background: "#0B0F19", borderRadius: 10, overflow: "hidden", border: "1px solid rgba(255,255,255,0.12)" }}>
                     <img
                       src={showLabels ? currentMeta.yz_labels : currentMeta.yz_raw}
                       alt="YZ Plane"
                       style={{ width: "100%", height: "100%", objectFit: "contain" }}
                     />
                     <div style={{ position: "absolute", left: 0, right: 0, top: `${zPct}%`, height: 1.5, background: "#14B8A6", boxShadow: "0 0 6px #14B8A6" }} />
-                    <span className="mono" style={{ position: "absolute", top: 6, left: 8, fontSize: "0.68rem", background: "rgba(11,15,25,0.85)", padding: "1px 5px", borderRadius: 3 }}>
+                    <span className="mono" style={{ position: "absolute", top: 6, left: 8, fontSize: "0.68rem", background: "rgba(11, 15, 25,0.8)", padding: "1px 5px", borderRadius: 3 }}>
                       YZ
                     </span>
                   </div>
@@ -1017,12 +1017,12 @@ export default function NucleoScopeWorkstation() {
             </div>
 
             {selectedNucleus ? (
-              <div className="card" style={{ borderColor: "#00e5ff", display: "grid", gap: "0.4rem", fontSize: "0.8rem" }}>
+              <div className="card" style={{ borderColor: "#14B8A6", display: "grid", gap: "0.4rem", fontSize: "0.8rem" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span className="mono" style={{ fontWeight: 700, color: "#00e5ff", fontSize: "0.92rem" }}>
+                  <span className="mono" style={{ fontWeight: 700, color: "#14B8A6", fontSize: "0.92rem" }}>
                     Nucleus #{String(selectedNucleus.label_id).padStart(3, "0")}
                   </span>
-                  <span className="mono" style={{ fontSize: "0.72rem", color: "#ffb300" }}>
+                  <span className="mono" style={{ fontSize: "0.72rem", color: "#F59E0B" }}>
                     Conf: {selectedNucleus.boundary_confidence ?? 0.92}
                   </span>
                 </div>
@@ -1033,10 +1033,10 @@ export default function NucleoScopeWorkstation() {
                   <div>Solidity: <b>{selectedNucleus.solidity}</b></div>
                   <div>Extent: <b>{selectedNucleus.extent}</b></div>
                   {selectedNucleus.cell_cycle_state && (
-                    <div>State: <b style={{ color: "#ffb300" }}>{selectedNucleus.cell_cycle_state}</b></div>
+                    <div>State: <b style={{ color: "#F59E0B" }}>{selectedNucleus.cell_cycle_state}</b></div>
                   )}
                   {selectedNucleus.nc_ratio !== undefined && selectedNucleus.nc_ratio !== null && (
-                    <div>N/C Ratio: <b style={{ color: "#34d399" }}>{selectedNucleus.nc_ratio}</b></div>
+                    <div>N/C Ratio: <b style={{ color: "#14B8A6" }}>{selectedNucleus.nc_ratio}</b></div>
                   )}
                 </div>
                 <div className="mono" style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>
@@ -1045,7 +1045,7 @@ export default function NucleoScopeWorkstation() {
               </div>
             ) : (
               <div className="card" style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
-                <Sparkles size={14} style={{ display: "inline", marginRight: 6, color: "#ffb300" }} />
+                <Sparkles size={14} style={{ display: "inline", marginRight: 6, color: "#F59E0B" }} />
                 Click any nucleus in the 3D scene or list below to inspect its 3D morphology.
               </div>
             )}
@@ -1063,7 +1063,7 @@ export default function NucleoScopeWorkstation() {
                       display: "flex",
                       justifyContent: "space-between",
                       alignItems: "center",
-                      borderColor: isSel ? "#00e5ff" : undefined,
+                      borderColor: isSel ? "#14B8A6" : undefined,
                       opacity: isHidden ? 0.45 : 1,
                       cursor: "pointer",
                     }}
@@ -1160,11 +1160,11 @@ export default function NucleoScopeWorkstation() {
                   return (
                   <tr key={row.method} className={isWinner ? "row-winner" : undefined}>
                     <td style={{ fontFamily: "inherit", fontWeight: 600 }}>{row.method}</td>
-                    <td style={{ color: "#00e5ff" }}>{row.dice.toFixed(4)}</td>
-                    <td style={{ color: "#ffb300" }}>{row.aji.toFixed(4)}</td>
-                    <td style={{ color: "#34d399" }}>{row.pq.toFixed(4)}</td>
-                    <td style={{ color: "#00e5ff" }}>{row.ctc_seg !== undefined ? row.ctc_seg.toFixed(4) : "—"}</td>
-                    <td style={{ color: "#34d399" }}>{row.ctc_det !== undefined ? row.ctc_det.toFixed(4) : "—"}</td>
+                    <td style={{ color: "#14B8A6" }}>{row.dice.toFixed(4)}</td>
+                    <td style={{ color: "#F59E0B" }}>{row.aji.toFixed(4)}</td>
+                    <td style={{ color: "#14B8A6" }}>{row.pq.toFixed(4)}</td>
+                    <td style={{ color: "#14B8A6" }}>{row.ctc_seg !== undefined ? row.ctc_seg.toFixed(4) : "—"}</td>
+                    <td style={{ color: "#14B8A6" }}>{row.ctc_det !== undefined ? row.ctc_det.toFixed(4) : "—"}</td>
                     <td>{row.detected_nuclei} / {row.gt_nuclei}</td>
                     <td>{row.latency_ms}</td>
                     <td>{row.peak_vram_mb}</td>
@@ -1186,8 +1186,8 @@ export default function NucleoScopeWorkstation() {
               </p>
               <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", marginBottom: "0.75rem" }}>
                 {data.tracking_3dt.mitosis_events.map((m, idx) => (
-                  <div className="card mono" key={idx} style={{ borderColor: "#ffb300", fontSize: "0.8rem" }}>
-                    <b style={{ color: "#ffb300" }}>Mitosis Detected (t={m.frame_t} → t={m.frame_t + 1}):</b>{" "}
+                  <div className="card mono" key={idx} style={{ borderColor: "#F59E0B", fontSize: "0.8rem" }}>
+                    <b style={{ color: "#F59E0B" }}>Mitosis Detected (t={m.frame_t} → t={m.frame_t + 1}):</b>{" "}
                     Parent #{m.parent_label} (Track {m.parent_track_id}) → Daughters #{m.daughter_labels.join(" & #")}
                   </div>
                 ))}
@@ -1208,8 +1208,8 @@ export default function NucleoScopeWorkstation() {
                       <td>t={l.frame_t} → {l.frame_t + 1}</td>
                       <td>Track #{l.track_id}</td>
                       <td>#{l.parent_label} → #{l.child_label}</td>
-                      <td style={{ color: "#00e5ff" }}>{l.displacement_um} µm</td>
-                      <td style={{ color: "#34d399" }}>{l.iou}</td>
+                      <td style={{ color: "#14B8A6" }}>{l.displacement_um} µm</td>
+                      <td style={{ color: "#14B8A6" }}>{l.iou}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -1260,9 +1260,9 @@ export default function NucleoScopeWorkstation() {
                       <tr key={idx} className={isWinner ? "row-winner" : undefined}>
                         <td style={{ fontFamily: "inherit" }}>{row.condition}</td>
                         <td style={{ fontFamily: "inherit", fontWeight: 600 }}>{row.method}</td>
-                        <td style={{ color: "#00e5ff" }}>{row.dice.toFixed(4)}</td>
-                        <td style={{ color: "#ffb300" }}>{row.aji.toFixed(4)}</td>
-                        <td style={{ color: "#34d399" }}>{row.pq.toFixed(4)}</td>
+                        <td style={{ color: "#14B8A6" }}>{row.dice.toFixed(4)}</td>
+                        <td style={{ color: "#F59E0B" }}>{row.aji.toFixed(4)}</td>
+                        <td style={{ color: "#14B8A6" }}>{row.pq.toFixed(4)}</td>
                         <td>{row.f1.toFixed(4)}</td>
                         <td>{row.detected_nuclei} / {row.gt_nuclei}</td>
                       </tr>
@@ -1298,9 +1298,9 @@ export default function NucleoScopeWorkstation() {
                     return (
                     <tr key={row.method} className={isWinner ? "row-winner" : undefined}>
                       <td style={{ fontFamily: "inherit", fontWeight: 600 }}>{row.method}</td>
-                      <td style={{ color: "#00e5ff" }}>{row.dice.toFixed(4)}</td>
-                      <td style={{ color: "#ffb300" }}>{row.aji.toFixed(4)}</td>
-                      <td style={{ color: "#34d399" }}>{row.pq.toFixed(4)}</td>
+                      <td style={{ color: "#14B8A6" }}>{row.dice.toFixed(4)}</td>
+                      <td style={{ color: "#F59E0B" }}>{row.aji.toFixed(4)}</td>
+                      <td style={{ color: "#14B8A6" }}>{row.pq.toFixed(4)}</td>
                       <td>{row.detected_nuclei}</td>
                     </tr>
                     );

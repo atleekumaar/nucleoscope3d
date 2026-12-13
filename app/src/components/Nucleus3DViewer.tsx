@@ -39,20 +39,11 @@ interface Nucleus3DViewerProps {
 
 function volumeToRgb(vol: number, minV: number, maxV: number): [number, number, number] {
   const t = maxV > minV ? Math.max(0, Math.min(1, (vol - minV) / (maxV - minV))) : 0.5;
-  // Scientific Cyan (#00e5ff) -> Emerald (#34d399) -> Amber (#ffb300)
-  if (t < 0.5) {
-    const u = t * 2.0;
-    return [
-      (0 + u * 52) / 255,
-      (229 + u * (211 - 229)) / 255,
-      (255 + u * (153 - 255)) / 255,
-    ];
-  }
-  const u = (t - 0.5) * 2.0;
+  // Clinical Bio-Teal (#14B8A6) -> Amber (#F59E0B)
   return [
-    (52 + u * (255 - 52)) / 255,
-    (211 + u * (179 - 211)) / 255,
-    (153 + u * (0 - 153)) / 255,
+    (20 + t * (245 - 20)) / 255,
+    (184 + t * (158 - 184)) / 255,
+    (166 + t * (11 - 166)) / 255,
   ];
 }
 
@@ -78,7 +69,7 @@ export default function Nucleus3DViewer({
     const height = container.clientHeight || 500;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0B0F19);
+    scene.background = new THREE.Color(0x0b0f19);
 
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.05, 100);
     camera.position.set(1.85, 1.45, 2.15);
@@ -128,9 +119,9 @@ export default function Nucleus3DViewer({
           [cr, cg, cb] = volumeToRgb(inst.volume_um3, minVol, maxVol);
         } else if (colorMode === "glass") {
           if (isSelected) {
-            [cr, cg, cb] = [1.0, 0.7, 0.0]; // Amber highlight
+            [cr, cg, cb] = [245 / 255, 158 / 255, 11 / 255]; // Amber (#F59E0B) highlight
           } else {
-            [cr, cg, cb] = [0.0, 0.88, 1.0]; // Translucent cyan shell
+            [cr, cg, cb] = [20 / 255, 184 / 255, 166 / 255]; // Bio-Teal (#14B8A6) translucent shell
           }
         } else {
           [cr, cg, cb] = [inst.color_rgb[0] / 255, inst.color_rgb[1] / 255, inst.color_rgb[2] / 255];
@@ -203,7 +194,7 @@ export default function Nucleus3DViewer({
       }
       const linkGeo = new THREE.BufferGeometry();
       linkGeo.setAttribute("position", new THREE.BufferAttribute(linkVerts, 3));
-      const linkMat = new THREE.LineBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.45 });
+      const linkMat = new THREE.LineBasicMaterial({ color: 0x14b8a6, transparent: true, opacity: 0.45 });
       linksLines = new THREE.LineSegments(linkGeo, linkMat);
       scene.add(linksLines);
     }
@@ -283,7 +274,7 @@ export default function Nucleus3DViewer({
         height: "680px",
         borderRadius: "10px",
         overflow: "hidden",
-        border: "1px solid rgba(56, 189, 248, 0.22)",
+        border: "1px solid rgba(20, 184, 166, 0.25)",
         cursor: "grab",
       }}
     />
