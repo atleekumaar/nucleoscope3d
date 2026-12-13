@@ -13,6 +13,8 @@ import {
   EyeOff,
   Layers,
   Microscope,
+  Pause,
+  Play,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
@@ -155,6 +157,7 @@ export default function NucleoScopeWorkstation() {
 
   // Synchronized Z-slice, Raw/Overlay Wipe & Napari-style layers
   const [sliceIdx, setSliceIdx] = useState<number>(3);
+  const [isPlayingZ, setIsPlayingZ] = useState<boolean>(false);
   const [wipeEnabled, setWipeEnabled] = useState<boolean>(false);
   const [wipePct, setWipePct] = useState<number>(50);
   const [showRaw, setShowRaw] = useState<boolean>(true);
@@ -183,12 +186,22 @@ export default function NucleoScopeWorkstation() {
     if (!currentMeta) return;
     setSelectedId(null);
     setHiddenIds(new Set());
+    setIsPlayingZ(false);
     setSliceIdx(Math.floor((currentMeta.z_slices?.length || 1) / 2));
     fetch(currentMeta.instances_3d_url)
       .then((r) => r.json())
       .then((inst: NucleusInstance3D[]) => setInstances(inst))
       .catch((err) => console.error("Failed to load 3D instances", err));
   }, [currentMeta]);
+
+  useEffect(() => {
+    if (!isPlayingZ || !currentMeta?.z_slices?.length) return;
+    const total = currentMeta.z_slices.length;
+    const timer = window.setInterval(() => {
+      setSliceIdx((prev) => (prev + 1) % total);
+    }, 160);
+    return () => window.clearInterval(timer);
+  }, [isPlayingZ, currentMeta]);
 
   const selectedNucleus = useMemo(
     () => instances.find((i) => i.label_id === selectedId) || null,
@@ -687,15 +700,25 @@ export default function NucleoScopeWorkstation() {
               </div>
 
               {zList.length > 1 && (
-                <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: "0.75rem", alignItems: "center" }}>
+                <div style={{ display: "grid", gridTemplateColumns: "auto 1fr auto", gap: "0.65rem", alignItems: "center" }}>
+                  <button
+                    className={`btn ${isPlayingZ ? "btn-active" : ""}`}
+                    style={{ padding: "0.38rem 0.7rem", fontSize: "0.76rem" }}
+                    onClick={() => setIsPlayingZ((v) => !v)}
+                  >
+                    {isPlayingZ ? <><Pause size={13} /> Pause</> : <><Play size={13} /> Play Z</>}
+                  </button>
                   <label style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
-                    Synchronized Z-Slice Crosshair
+                    Synchronized Z-Slice Crosshair ({zList.length} slices)
                     <input
                       type="range"
                       min={0}
                       max={zList.length - 1}
                       value={sliceIdx}
-                      onChange={(e) => setSliceIdx(parseInt(e.target.value, 10))}
+                      onChange={(e) => {
+                        setIsPlayingZ(false);
+                        setSliceIdx(parseInt(e.target.value, 10));
+                      }}
                       style={{ width: "100%", marginTop: 4 }}
                     />
                   </label>

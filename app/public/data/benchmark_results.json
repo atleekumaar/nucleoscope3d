@@ -75,68 +75,424 @@
     "has_membrane_channel": true,
     "z_slices": [
       {
+        "z": 0,
+        "raw": "/data/cells3d/slices/xy_raw_z0.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z0.png",
+        "bd": "/data/cells3d/slices/xy_bd_z0.png",
+        "labels": "/data/cells3d/slices/xy_labels_z0.png"
+      },
+      {
+        "z": 1,
+        "raw": "/data/cells3d/slices/xy_raw_z1.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z1.png",
+        "bd": "/data/cells3d/slices/xy_bd_z1.png",
+        "labels": "/data/cells3d/slices/xy_labels_z1.png"
+      },
+      {
+        "z": 2,
+        "raw": "/data/cells3d/slices/xy_raw_z2.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z2.png",
+        "bd": "/data/cells3d/slices/xy_bd_z2.png",
+        "labels": "/data/cells3d/slices/xy_labels_z2.png"
+      },
+      {
+        "z": 3,
+        "raw": "/data/cells3d/slices/xy_raw_z3.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z3.png",
+        "bd": "/data/cells3d/slices/xy_bd_z3.png",
+        "labels": "/data/cells3d/slices/xy_labels_z3.png"
+      },
+      {
         "z": 4,
         "raw": "/data/cells3d/slices/xy_raw_z4.png",
         "membrane": "/data/cells3d/slices/xy_membrane_z4.png",
-        "fg": "/data/cells3d/slices/xy_fg_z4.png",
         "bd": "/data/cells3d/slices/xy_bd_z4.png",
         "labels": "/data/cells3d/slices/xy_labels_z4.png"
+      },
+      {
+        "z": 5,
+        "raw": "/data/cells3d/slices/xy_raw_z5.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z5.png",
+        "bd": "/data/cells3d/slices/xy_bd_z5.png",
+        "labels": "/data/cells3d/slices/xy_labels_z5.png"
+      },
+      {
+        "z": 6,
+        "raw": "/data/cells3d/slices/xy_raw_z6.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z6.png",
+        "bd": "/data/cells3d/slices/xy_bd_z6.png",
+        "labels": "/data/cells3d/slices/xy_labels_z6.png"
+      },
+      {
+        "z": 7,
+        "raw": "/data/cells3d/slices/xy_raw_z7.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z7.png",
+        "bd": "/data/cells3d/slices/xy_bd_z7.png",
+        "labels": "/data/cells3d/slices/xy_labels_z7.png"
+      },
+      {
+        "z": 8,
+        "raw": "/data/cells3d/slices/xy_raw_z8.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z8.png",
+        "bd": "/data/cells3d/slices/xy_bd_z8.png",
+        "labels": "/data/cells3d/slices/xy_labels_z8.png"
+      },
+      {
+        "z": 9,
+        "raw": "/data/cells3d/slices/xy_raw_z9.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z9.png",
+        "bd": "/data/cells3d/slices/xy_bd_z9.png",
+        "labels": "/data/cells3d/slices/xy_labels_z9.png"
+      },
+      {
+        "z": 10,
+        "raw": "/data/cells3d/slices/xy_raw_z10.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z10.png",
+        "bd": "/data/cells3d/slices/xy_bd_z10.png",
+        "labels": "/data/cells3d/slices/xy_labels_z10.png"
       },
       {
         "z": 11,
         "raw": "/data/cells3d/slices/xy_raw_z11.png",
         "membrane": "/data/cells3d/slices/xy_membrane_z11.png",
-        "fg": "/data/cells3d/slices/xy_fg_z11.png",
         "bd": "/data/cells3d/slices/xy_bd_z11.png",
         "labels": "/data/cells3d/slices/xy_labels_z11.png"
+      },
+      {
+        "z": 12,
+        "raw": "/data/cells3d/slices/xy_raw_z12.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z12.png",
+        "bd": "/data/cells3d/slices/xy_bd_z12.png",
+        "labels": "/data/cells3d/slices/xy_labels_z12.png"
+      },
+      {
+        "z": 13,
+        "raw": "/data/cells3d/slices/xy_raw_z13.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z13.png",
+        "bd": "/data/cells3d/slices/xy_bd_z13.png",
+        "labels": "/data/cells3d/slices/xy_labels_z13.png"
+      },
+      {
+        "z": 14,
+        "raw": "/data/cells3d/slices/xy_raw_z14.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z14.png",
+        "bd": "/data/cells3d/slices/xy_bd_z14.png",
+        "labels": "/data/cells3d/slices/xy_labels_z14.png"
+      },
+      {
+        "z": 15,
+        "raw": "/data/cells3d/slices/xy_raw_z15.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z15.png",
+        "bd": "/data/cells3d/slices/xy_bd_z15.png",
+        "labels": "/data/cells3d/slices/xy_labels_z15.png"
+      },
+      {
+        "z": 16,
+        "raw": "/data/cells3d/slices/xy_raw_z16.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z16.png",
+        "bd": "/data/cells3d/slices/xy_bd_z16.png",
+        "labels": "/data/cells3d/slices/xy_labels_z16.png"
+      },
+      {
+        "z": 17,
+        "raw": "/data/cells3d/slices/xy_raw_z17.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z17.png",
+        "bd": "/data/cells3d/slices/xy_bd_z17.png",
+        "labels": "/data/cells3d/slices/xy_labels_z17.png"
       },
       {
         "z": 18,
         "raw": "/data/cells3d/slices/xy_raw_z18.png",
         "membrane": "/data/cells3d/slices/xy_membrane_z18.png",
-        "fg": "/data/cells3d/slices/xy_fg_z18.png",
         "bd": "/data/cells3d/slices/xy_bd_z18.png",
         "labels": "/data/cells3d/slices/xy_labels_z18.png"
+      },
+      {
+        "z": 19,
+        "raw": "/data/cells3d/slices/xy_raw_z19.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z19.png",
+        "bd": "/data/cells3d/slices/xy_bd_z19.png",
+        "labels": "/data/cells3d/slices/xy_labels_z19.png"
+      },
+      {
+        "z": 20,
+        "raw": "/data/cells3d/slices/xy_raw_z20.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z20.png",
+        "bd": "/data/cells3d/slices/xy_bd_z20.png",
+        "labels": "/data/cells3d/slices/xy_labels_z20.png"
+      },
+      {
+        "z": 21,
+        "raw": "/data/cells3d/slices/xy_raw_z21.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z21.png",
+        "bd": "/data/cells3d/slices/xy_bd_z21.png",
+        "labels": "/data/cells3d/slices/xy_labels_z21.png"
+      },
+      {
+        "z": 22,
+        "raw": "/data/cells3d/slices/xy_raw_z22.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z22.png",
+        "bd": "/data/cells3d/slices/xy_bd_z22.png",
+        "labels": "/data/cells3d/slices/xy_labels_z22.png"
+      },
+      {
+        "z": 23,
+        "raw": "/data/cells3d/slices/xy_raw_z23.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z23.png",
+        "bd": "/data/cells3d/slices/xy_bd_z23.png",
+        "labels": "/data/cells3d/slices/xy_labels_z23.png"
+      },
+      {
+        "z": 24,
+        "raw": "/data/cells3d/slices/xy_raw_z24.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z24.png",
+        "bd": "/data/cells3d/slices/xy_bd_z24.png",
+        "labels": "/data/cells3d/slices/xy_labels_z24.png"
       },
       {
         "z": 25,
         "raw": "/data/cells3d/slices/xy_raw_z25.png",
         "membrane": "/data/cells3d/slices/xy_membrane_z25.png",
-        "fg": "/data/cells3d/slices/xy_fg_z25.png",
         "bd": "/data/cells3d/slices/xy_bd_z25.png",
         "labels": "/data/cells3d/slices/xy_labels_z25.png"
+      },
+      {
+        "z": 26,
+        "raw": "/data/cells3d/slices/xy_raw_z26.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z26.png",
+        "bd": "/data/cells3d/slices/xy_bd_z26.png",
+        "labels": "/data/cells3d/slices/xy_labels_z26.png"
+      },
+      {
+        "z": 27,
+        "raw": "/data/cells3d/slices/xy_raw_z27.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z27.png",
+        "bd": "/data/cells3d/slices/xy_bd_z27.png",
+        "labels": "/data/cells3d/slices/xy_labels_z27.png"
+      },
+      {
+        "z": 28,
+        "raw": "/data/cells3d/slices/xy_raw_z28.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z28.png",
+        "bd": "/data/cells3d/slices/xy_bd_z28.png",
+        "labels": "/data/cells3d/slices/xy_labels_z28.png"
+      },
+      {
+        "z": 29,
+        "raw": "/data/cells3d/slices/xy_raw_z29.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z29.png",
+        "bd": "/data/cells3d/slices/xy_bd_z29.png",
+        "labels": "/data/cells3d/slices/xy_labels_z29.png"
+      },
+      {
+        "z": 30,
+        "raw": "/data/cells3d/slices/xy_raw_z30.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z30.png",
+        "bd": "/data/cells3d/slices/xy_bd_z30.png",
+        "labels": "/data/cells3d/slices/xy_labels_z30.png"
+      },
+      {
+        "z": 31,
+        "raw": "/data/cells3d/slices/xy_raw_z31.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z31.png",
+        "bd": "/data/cells3d/slices/xy_bd_z31.png",
+        "labels": "/data/cells3d/slices/xy_labels_z31.png"
+      },
+      {
+        "z": 32,
+        "raw": "/data/cells3d/slices/xy_raw_z32.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z32.png",
+        "bd": "/data/cells3d/slices/xy_bd_z32.png",
+        "labels": "/data/cells3d/slices/xy_labels_z32.png"
       },
       {
         "z": 33,
         "raw": "/data/cells3d/slices/xy_raw_z33.png",
         "membrane": "/data/cells3d/slices/xy_membrane_z33.png",
-        "fg": "/data/cells3d/slices/xy_fg_z33.png",
         "bd": "/data/cells3d/slices/xy_bd_z33.png",
         "labels": "/data/cells3d/slices/xy_labels_z33.png"
+      },
+      {
+        "z": 34,
+        "raw": "/data/cells3d/slices/xy_raw_z34.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z34.png",
+        "bd": "/data/cells3d/slices/xy_bd_z34.png",
+        "labels": "/data/cells3d/slices/xy_labels_z34.png"
+      },
+      {
+        "z": 35,
+        "raw": "/data/cells3d/slices/xy_raw_z35.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z35.png",
+        "bd": "/data/cells3d/slices/xy_bd_z35.png",
+        "labels": "/data/cells3d/slices/xy_labels_z35.png"
+      },
+      {
+        "z": 36,
+        "raw": "/data/cells3d/slices/xy_raw_z36.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z36.png",
+        "bd": "/data/cells3d/slices/xy_bd_z36.png",
+        "labels": "/data/cells3d/slices/xy_labels_z36.png"
+      },
+      {
+        "z": 37,
+        "raw": "/data/cells3d/slices/xy_raw_z37.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z37.png",
+        "bd": "/data/cells3d/slices/xy_bd_z37.png",
+        "labels": "/data/cells3d/slices/xy_labels_z37.png"
+      },
+      {
+        "z": 38,
+        "raw": "/data/cells3d/slices/xy_raw_z38.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z38.png",
+        "bd": "/data/cells3d/slices/xy_bd_z38.png",
+        "labels": "/data/cells3d/slices/xy_labels_z38.png"
+      },
+      {
+        "z": 39,
+        "raw": "/data/cells3d/slices/xy_raw_z39.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z39.png",
+        "bd": "/data/cells3d/slices/xy_bd_z39.png",
+        "labels": "/data/cells3d/slices/xy_labels_z39.png"
       },
       {
         "z": 40,
         "raw": "/data/cells3d/slices/xy_raw_z40.png",
         "membrane": "/data/cells3d/slices/xy_membrane_z40.png",
-        "fg": "/data/cells3d/slices/xy_fg_z40.png",
         "bd": "/data/cells3d/slices/xy_bd_z40.png",
         "labels": "/data/cells3d/slices/xy_labels_z40.png"
+      },
+      {
+        "z": 41,
+        "raw": "/data/cells3d/slices/xy_raw_z41.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z41.png",
+        "bd": "/data/cells3d/slices/xy_bd_z41.png",
+        "labels": "/data/cells3d/slices/xy_labels_z41.png"
+      },
+      {
+        "z": 42,
+        "raw": "/data/cells3d/slices/xy_raw_z42.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z42.png",
+        "bd": "/data/cells3d/slices/xy_bd_z42.png",
+        "labels": "/data/cells3d/slices/xy_labels_z42.png"
+      },
+      {
+        "z": 43,
+        "raw": "/data/cells3d/slices/xy_raw_z43.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z43.png",
+        "bd": "/data/cells3d/slices/xy_bd_z43.png",
+        "labels": "/data/cells3d/slices/xy_labels_z43.png"
+      },
+      {
+        "z": 44,
+        "raw": "/data/cells3d/slices/xy_raw_z44.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z44.png",
+        "bd": "/data/cells3d/slices/xy_bd_z44.png",
+        "labels": "/data/cells3d/slices/xy_labels_z44.png"
+      },
+      {
+        "z": 45,
+        "raw": "/data/cells3d/slices/xy_raw_z45.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z45.png",
+        "bd": "/data/cells3d/slices/xy_bd_z45.png",
+        "labels": "/data/cells3d/slices/xy_labels_z45.png"
+      },
+      {
+        "z": 46,
+        "raw": "/data/cells3d/slices/xy_raw_z46.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z46.png",
+        "bd": "/data/cells3d/slices/xy_bd_z46.png",
+        "labels": "/data/cells3d/slices/xy_labels_z46.png"
       },
       {
         "z": 47,
         "raw": "/data/cells3d/slices/xy_raw_z47.png",
         "membrane": "/data/cells3d/slices/xy_membrane_z47.png",
-        "fg": "/data/cells3d/slices/xy_fg_z47.png",
         "bd": "/data/cells3d/slices/xy_bd_z47.png",
         "labels": "/data/cells3d/slices/xy_labels_z47.png"
+      },
+      {
+        "z": 48,
+        "raw": "/data/cells3d/slices/xy_raw_z48.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z48.png",
+        "bd": "/data/cells3d/slices/xy_bd_z48.png",
+        "labels": "/data/cells3d/slices/xy_labels_z48.png"
+      },
+      {
+        "z": 49,
+        "raw": "/data/cells3d/slices/xy_raw_z49.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z49.png",
+        "bd": "/data/cells3d/slices/xy_bd_z49.png",
+        "labels": "/data/cells3d/slices/xy_labels_z49.png"
+      },
+      {
+        "z": 50,
+        "raw": "/data/cells3d/slices/xy_raw_z50.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z50.png",
+        "bd": "/data/cells3d/slices/xy_bd_z50.png",
+        "labels": "/data/cells3d/slices/xy_labels_z50.png"
+      },
+      {
+        "z": 51,
+        "raw": "/data/cells3d/slices/xy_raw_z51.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z51.png",
+        "bd": "/data/cells3d/slices/xy_bd_z51.png",
+        "labels": "/data/cells3d/slices/xy_labels_z51.png"
+      },
+      {
+        "z": 52,
+        "raw": "/data/cells3d/slices/xy_raw_z52.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z52.png",
+        "bd": "/data/cells3d/slices/xy_bd_z52.png",
+        "labels": "/data/cells3d/slices/xy_labels_z52.png"
+      },
+      {
+        "z": 53,
+        "raw": "/data/cells3d/slices/xy_raw_z53.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z53.png",
+        "bd": "/data/cells3d/slices/xy_bd_z53.png",
+        "labels": "/data/cells3d/slices/xy_labels_z53.png"
+      },
+      {
+        "z": 54,
+        "raw": "/data/cells3d/slices/xy_raw_z54.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z54.png",
+        "bd": "/data/cells3d/slices/xy_bd_z54.png",
+        "labels": "/data/cells3d/slices/xy_labels_z54.png"
       },
       {
         "z": 55,
         "raw": "/data/cells3d/slices/xy_raw_z55.png",
         "membrane": "/data/cells3d/slices/xy_membrane_z55.png",
-        "fg": "/data/cells3d/slices/xy_fg_z55.png",
         "bd": "/data/cells3d/slices/xy_bd_z55.png",
         "labels": "/data/cells3d/slices/xy_labels_z55.png"
+      },
+      {
+        "z": 56,
+        "raw": "/data/cells3d/slices/xy_raw_z56.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z56.png",
+        "bd": "/data/cells3d/slices/xy_bd_z56.png",
+        "labels": "/data/cells3d/slices/xy_labels_z56.png"
+      },
+      {
+        "z": 57,
+        "raw": "/data/cells3d/slices/xy_raw_z57.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z57.png",
+        "bd": "/data/cells3d/slices/xy_bd_z57.png",
+        "labels": "/data/cells3d/slices/xy_labels_z57.png"
+      },
+      {
+        "z": 58,
+        "raw": "/data/cells3d/slices/xy_raw_z58.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z58.png",
+        "bd": "/data/cells3d/slices/xy_bd_z58.png",
+        "labels": "/data/cells3d/slices/xy_labels_z58.png"
+      },
+      {
+        "z": 59,
+        "raw": "/data/cells3d/slices/xy_raw_z59.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z59.png",
+        "bd": "/data/cells3d/slices/xy_bd_z59.png",
+        "labels": "/data/cells3d/slices/xy_labels_z59.png"
       }
     ],
     "xz_raw": "/data/cells3d/slices/xz_raw.png",
@@ -256,6 +612,42 @@
     "has_membrane_channel": false,
     "z_slices": [
       {
+        "z": 0,
+        "raw": "/data/benchmark/slices/xy_raw_z0.png",
+        "gt": "/data/benchmark/slices/xy_gt_z0.png",
+        "fg": "/data/benchmark/slices/xy_fg_z0.png",
+        "bd": "/data/benchmark/slices/xy_bd_z0.png",
+        "labels": "/data/benchmark/slices/xy_labels_z0.png",
+        "error": "/data/benchmark/slices/xy_error_z0.png"
+      },
+      {
+        "z": 1,
+        "raw": "/data/benchmark/slices/xy_raw_z1.png",
+        "gt": "/data/benchmark/slices/xy_gt_z1.png",
+        "fg": "/data/benchmark/slices/xy_fg_z1.png",
+        "bd": "/data/benchmark/slices/xy_bd_z1.png",
+        "labels": "/data/benchmark/slices/xy_labels_z1.png",
+        "error": "/data/benchmark/slices/xy_error_z1.png"
+      },
+      {
+        "z": 2,
+        "raw": "/data/benchmark/slices/xy_raw_z2.png",
+        "gt": "/data/benchmark/slices/xy_gt_z2.png",
+        "fg": "/data/benchmark/slices/xy_fg_z2.png",
+        "bd": "/data/benchmark/slices/xy_bd_z2.png",
+        "labels": "/data/benchmark/slices/xy_labels_z2.png",
+        "error": "/data/benchmark/slices/xy_error_z2.png"
+      },
+      {
+        "z": 3,
+        "raw": "/data/benchmark/slices/xy_raw_z3.png",
+        "gt": "/data/benchmark/slices/xy_gt_z3.png",
+        "fg": "/data/benchmark/slices/xy_fg_z3.png",
+        "bd": "/data/benchmark/slices/xy_bd_z3.png",
+        "labels": "/data/benchmark/slices/xy_labels_z3.png",
+        "error": "/data/benchmark/slices/xy_error_z3.png"
+      },
+      {
         "z": 4,
         "raw": "/data/benchmark/slices/xy_raw_z4.png",
         "gt": "/data/benchmark/slices/xy_gt_z4.png",
@@ -263,6 +655,24 @@
         "bd": "/data/benchmark/slices/xy_bd_z4.png",
         "labels": "/data/benchmark/slices/xy_labels_z4.png",
         "error": "/data/benchmark/slices/xy_error_z4.png"
+      },
+      {
+        "z": 5,
+        "raw": "/data/benchmark/slices/xy_raw_z5.png",
+        "gt": "/data/benchmark/slices/xy_gt_z5.png",
+        "fg": "/data/benchmark/slices/xy_fg_z5.png",
+        "bd": "/data/benchmark/slices/xy_bd_z5.png",
+        "labels": "/data/benchmark/slices/xy_labels_z5.png",
+        "error": "/data/benchmark/slices/xy_error_z5.png"
+      },
+      {
+        "z": 6,
+        "raw": "/data/benchmark/slices/xy_raw_z6.png",
+        "gt": "/data/benchmark/slices/xy_gt_z6.png",
+        "fg": "/data/benchmark/slices/xy_fg_z6.png",
+        "bd": "/data/benchmark/slices/xy_bd_z6.png",
+        "labels": "/data/benchmark/slices/xy_labels_z6.png",
+        "error": "/data/benchmark/slices/xy_error_z6.png"
       },
       {
         "z": 7,
@@ -274,6 +684,24 @@
         "error": "/data/benchmark/slices/xy_error_z7.png"
       },
       {
+        "z": 8,
+        "raw": "/data/benchmark/slices/xy_raw_z8.png",
+        "gt": "/data/benchmark/slices/xy_gt_z8.png",
+        "fg": "/data/benchmark/slices/xy_fg_z8.png",
+        "bd": "/data/benchmark/slices/xy_bd_z8.png",
+        "labels": "/data/benchmark/slices/xy_labels_z8.png",
+        "error": "/data/benchmark/slices/xy_error_z8.png"
+      },
+      {
+        "z": 9,
+        "raw": "/data/benchmark/slices/xy_raw_z9.png",
+        "gt": "/data/benchmark/slices/xy_gt_z9.png",
+        "fg": "/data/benchmark/slices/xy_fg_z9.png",
+        "bd": "/data/benchmark/slices/xy_bd_z9.png",
+        "labels": "/data/benchmark/slices/xy_labels_z9.png",
+        "error": "/data/benchmark/slices/xy_error_z9.png"
+      },
+      {
         "z": 10,
         "raw": "/data/benchmark/slices/xy_raw_z10.png",
         "gt": "/data/benchmark/slices/xy_gt_z10.png",
@@ -281,6 +709,24 @@
         "bd": "/data/benchmark/slices/xy_bd_z10.png",
         "labels": "/data/benchmark/slices/xy_labels_z10.png",
         "error": "/data/benchmark/slices/xy_error_z10.png"
+      },
+      {
+        "z": 11,
+        "raw": "/data/benchmark/slices/xy_raw_z11.png",
+        "gt": "/data/benchmark/slices/xy_gt_z11.png",
+        "fg": "/data/benchmark/slices/xy_fg_z11.png",
+        "bd": "/data/benchmark/slices/xy_bd_z11.png",
+        "labels": "/data/benchmark/slices/xy_labels_z11.png",
+        "error": "/data/benchmark/slices/xy_error_z11.png"
+      },
+      {
+        "z": 12,
+        "raw": "/data/benchmark/slices/xy_raw_z12.png",
+        "gt": "/data/benchmark/slices/xy_gt_z12.png",
+        "fg": "/data/benchmark/slices/xy_fg_z12.png",
+        "bd": "/data/benchmark/slices/xy_bd_z12.png",
+        "labels": "/data/benchmark/slices/xy_labels_z12.png",
+        "error": "/data/benchmark/slices/xy_error_z12.png"
       },
       {
         "z": 13,
@@ -292,6 +738,33 @@
         "error": "/data/benchmark/slices/xy_error_z13.png"
       },
       {
+        "z": 14,
+        "raw": "/data/benchmark/slices/xy_raw_z14.png",
+        "gt": "/data/benchmark/slices/xy_gt_z14.png",
+        "fg": "/data/benchmark/slices/xy_fg_z14.png",
+        "bd": "/data/benchmark/slices/xy_bd_z14.png",
+        "labels": "/data/benchmark/slices/xy_labels_z14.png",
+        "error": "/data/benchmark/slices/xy_error_z14.png"
+      },
+      {
+        "z": 15,
+        "raw": "/data/benchmark/slices/xy_raw_z15.png",
+        "gt": "/data/benchmark/slices/xy_gt_z15.png",
+        "fg": "/data/benchmark/slices/xy_fg_z15.png",
+        "bd": "/data/benchmark/slices/xy_bd_z15.png",
+        "labels": "/data/benchmark/slices/xy_labels_z15.png",
+        "error": "/data/benchmark/slices/xy_error_z15.png"
+      },
+      {
+        "z": 16,
+        "raw": "/data/benchmark/slices/xy_raw_z16.png",
+        "gt": "/data/benchmark/slices/xy_gt_z16.png",
+        "fg": "/data/benchmark/slices/xy_fg_z16.png",
+        "bd": "/data/benchmark/slices/xy_bd_z16.png",
+        "labels": "/data/benchmark/slices/xy_labels_z16.png",
+        "error": "/data/benchmark/slices/xy_error_z16.png"
+      },
+      {
         "z": 17,
         "raw": "/data/benchmark/slices/xy_raw_z17.png",
         "gt": "/data/benchmark/slices/xy_gt_z17.png",
@@ -299,6 +772,24 @@
         "bd": "/data/benchmark/slices/xy_bd_z17.png",
         "labels": "/data/benchmark/slices/xy_labels_z17.png",
         "error": "/data/benchmark/slices/xy_error_z17.png"
+      },
+      {
+        "z": 18,
+        "raw": "/data/benchmark/slices/xy_raw_z18.png",
+        "gt": "/data/benchmark/slices/xy_gt_z18.png",
+        "fg": "/data/benchmark/slices/xy_fg_z18.png",
+        "bd": "/data/benchmark/slices/xy_bd_z18.png",
+        "labels": "/data/benchmark/slices/xy_labels_z18.png",
+        "error": "/data/benchmark/slices/xy_error_z18.png"
+      },
+      {
+        "z": 19,
+        "raw": "/data/benchmark/slices/xy_raw_z19.png",
+        "gt": "/data/benchmark/slices/xy_gt_z19.png",
+        "fg": "/data/benchmark/slices/xy_fg_z19.png",
+        "bd": "/data/benchmark/slices/xy_bd_z19.png",
+        "labels": "/data/benchmark/slices/xy_labels_z19.png",
+        "error": "/data/benchmark/slices/xy_error_z19.png"
       },
       {
         "z": 20,
@@ -310,6 +801,24 @@
         "error": "/data/benchmark/slices/xy_error_z20.png"
       },
       {
+        "z": 21,
+        "raw": "/data/benchmark/slices/xy_raw_z21.png",
+        "gt": "/data/benchmark/slices/xy_gt_z21.png",
+        "fg": "/data/benchmark/slices/xy_fg_z21.png",
+        "bd": "/data/benchmark/slices/xy_bd_z21.png",
+        "labels": "/data/benchmark/slices/xy_labels_z21.png",
+        "error": "/data/benchmark/slices/xy_error_z21.png"
+      },
+      {
+        "z": 22,
+        "raw": "/data/benchmark/slices/xy_raw_z22.png",
+        "gt": "/data/benchmark/slices/xy_gt_z22.png",
+        "fg": "/data/benchmark/slices/xy_fg_z22.png",
+        "bd": "/data/benchmark/slices/xy_bd_z22.png",
+        "labels": "/data/benchmark/slices/xy_labels_z22.png",
+        "error": "/data/benchmark/slices/xy_error_z22.png"
+      },
+      {
         "z": 23,
         "raw": "/data/benchmark/slices/xy_raw_z23.png",
         "gt": "/data/benchmark/slices/xy_gt_z23.png",
@@ -319,6 +828,33 @@
         "error": "/data/benchmark/slices/xy_error_z23.png"
       },
       {
+        "z": 24,
+        "raw": "/data/benchmark/slices/xy_raw_z24.png",
+        "gt": "/data/benchmark/slices/xy_gt_z24.png",
+        "fg": "/data/benchmark/slices/xy_fg_z24.png",
+        "bd": "/data/benchmark/slices/xy_bd_z24.png",
+        "labels": "/data/benchmark/slices/xy_labels_z24.png",
+        "error": "/data/benchmark/slices/xy_error_z24.png"
+      },
+      {
+        "z": 25,
+        "raw": "/data/benchmark/slices/xy_raw_z25.png",
+        "gt": "/data/benchmark/slices/xy_gt_z25.png",
+        "fg": "/data/benchmark/slices/xy_fg_z25.png",
+        "bd": "/data/benchmark/slices/xy_bd_z25.png",
+        "labels": "/data/benchmark/slices/xy_labels_z25.png",
+        "error": "/data/benchmark/slices/xy_error_z25.png"
+      },
+      {
+        "z": 26,
+        "raw": "/data/benchmark/slices/xy_raw_z26.png",
+        "gt": "/data/benchmark/slices/xy_gt_z26.png",
+        "fg": "/data/benchmark/slices/xy_fg_z26.png",
+        "bd": "/data/benchmark/slices/xy_bd_z26.png",
+        "labels": "/data/benchmark/slices/xy_labels_z26.png",
+        "error": "/data/benchmark/slices/xy_error_z26.png"
+      },
+      {
         "z": 27,
         "raw": "/data/benchmark/slices/xy_raw_z27.png",
         "gt": "/data/benchmark/slices/xy_gt_z27.png",
@@ -326,6 +862,42 @@
         "bd": "/data/benchmark/slices/xy_bd_z27.png",
         "labels": "/data/benchmark/slices/xy_labels_z27.png",
         "error": "/data/benchmark/slices/xy_error_z27.png"
+      },
+      {
+        "z": 28,
+        "raw": "/data/benchmark/slices/xy_raw_z28.png",
+        "gt": "/data/benchmark/slices/xy_gt_z28.png",
+        "fg": "/data/benchmark/slices/xy_fg_z28.png",
+        "bd": "/data/benchmark/slices/xy_bd_z28.png",
+        "labels": "/data/benchmark/slices/xy_labels_z28.png",
+        "error": "/data/benchmark/slices/xy_error_z28.png"
+      },
+      {
+        "z": 29,
+        "raw": "/data/benchmark/slices/xy_raw_z29.png",
+        "gt": "/data/benchmark/slices/xy_gt_z29.png",
+        "fg": "/data/benchmark/slices/xy_fg_z29.png",
+        "bd": "/data/benchmark/slices/xy_bd_z29.png",
+        "labels": "/data/benchmark/slices/xy_labels_z29.png",
+        "error": "/data/benchmark/slices/xy_error_z29.png"
+      },
+      {
+        "z": 30,
+        "raw": "/data/benchmark/slices/xy_raw_z30.png",
+        "gt": "/data/benchmark/slices/xy_gt_z30.png",
+        "fg": "/data/benchmark/slices/xy_fg_z30.png",
+        "bd": "/data/benchmark/slices/xy_bd_z30.png",
+        "labels": "/data/benchmark/slices/xy_labels_z30.png",
+        "error": "/data/benchmark/slices/xy_error_z30.png"
+      },
+      {
+        "z": 31,
+        "raw": "/data/benchmark/slices/xy_raw_z31.png",
+        "gt": "/data/benchmark/slices/xy_gt_z31.png",
+        "fg": "/data/benchmark/slices/xy_fg_z31.png",
+        "bd": "/data/benchmark/slices/xy_bd_z31.png",
+        "labels": "/data/benchmark/slices/xy_labels_z31.png",
+        "error": "/data/benchmark/slices/xy_error_z31.png"
       }
     ],
     "xz_raw": "/data/benchmark/slices/xz_raw.png",
