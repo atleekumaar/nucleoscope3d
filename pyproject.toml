@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nucleoscope3d"
+version = "0.1.0"
+description = "Resource-Efficient 3D Nuclear Instance Segmentation & Quantitative Microscopy"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+dependencies = [
+    "torch>=2.5.0",
+    "monai>=1.4.0",
+    "numpy>=1.26.0,<2.0",
+    "scipy>=1.13.0",
+    "scikit-image>=0.24.0",
+    "tifffile>=2024.8.0",
+    "plotly>=5.24.0",
+    "streamlit>=1.40.0",
+    "tensorboard>=2.18.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0.0"]
+viewer = ["napari>=0.5.0"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*", "app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

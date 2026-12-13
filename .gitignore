@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+
+# Data, Checkpoints & Generated Volumes (keep out of Git)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+models/*.pt
+models/*.pth
+models/*.ckpt
+models/*.onnx
+!models/.gitkeep
+experiments/runs/
+experiments/outputs/
+*.tif
+*.tiff
+*.h5
+*.hdf5
+
+# Logs & IDE
+runs/
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Next.js / Vercel Web App
+app/node_modules/
+app/.next/
+app/out/
