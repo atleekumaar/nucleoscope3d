@@ -112,7 +112,33 @@ Implemented in [src/evaluation/metrics.py](src/evaluation/metrics.py) and [src/e
 
 ---
 
-## 5. Comprehensive Quantitative Results & Failure-Mode Analysis
+## 5. Visual Results, Quantitative Benchmarks & Failure-Mode Analysis
+
+### 5.0 Visual Results Gallery (Real Pipeline Outputs)
+
+#### A. Real 3D Confocal Dual-Channel (`skimage.data.cells3d`, `60×256×256`, `0.29×0.26×0.26 µm`)
+| XY Raw Nuclei (Ch1, Z=25) | XY Membrane Shell (Ch0) | Predicted Boundary (Amber) | XY 3D Instance Labels |
+| :---: | :---: | :---: | :---: |
+| ![Raw Nuclei](app/public/data/cells3d/slices/xy_raw_z25.png) | ![Membrane](app/public/data/cells3d/slices/xy_membrane_z25.png) | ![Boundary](app/public/data/cells3d/slices/xy_bd_z25.png) | ![Instances](app/public/data/cells3d/slices/xy_labels_z25.png) |
+
+| XZ Orthogonal Instances | YZ Orthogonal Instances |
+| :---: | :---: |
+| ![XZ Labels](app/public/data/cells3d/slices/xz_labels.png) | ![YZ Labels](app/public/data/cells3d/slices/yz_labels.png) |
+
+#### B. Touching-Nuclei Method Comparison (`32×128×128`, Mid-Z Slice)
+| Ground Truth | Classical Otsu + WS | MONAI SegResNet3D | Boundary-Aware ResUNet3D | 3D Gradient Field (RGB) | Error Map (TP/FP/FN) |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| ![GT](app/public/data/benchmark/slices/xy_gt_z17.png) | ![Classical](app/public/data/benchmark/slices/xy_classical.png) | ![MONAI](app/public/data/benchmark/slices/xy_monai.png) | ![Boundary](app/public/data/benchmark/slices/xy_boundary_ws.png) | ![Gradient](app/public/data/benchmark/slices/xy_grad_field.png) | ![Error](app/public/data/benchmark/slices/xy_error_z17.png) |
+
+#### C. Low-Phototoxicity / Low-SNR Live-Cell Stress Test (`σ = 0.14`)
+| Low-SNR Raw | Classical Watershed | MONAI SegResNet3D | Boundary-Aware ResUNet3D |
+| :---: | :---: | :---: | :---: |
+| ![LowSNR Raw](app/public/data/benchmark/slices/xy_low_snr_raw.png) | ![LowSNR Classical](app/public/data/benchmark/slices/xy_low_snr_classical.png) | ![LowSNR MONAI](app/public/data/benchmark/slices/xy_low_snr_monai.png) | ![LowSNR ResUNet](app/public/data/benchmark/slices/xy_low_snr_resunet.png) |
+
+#### D. Real *C. elegans* 516-Nucleus Reference (`140×140×994`)
+| Foreground Binary (Z=61) | Segmented 3D Instances (Z=61) |
+| :---: | :---: |
+| ![C. elegans Binary](app/public/data/celegans/slices/xy_binary_z61.png) | ![C. elegans Labels](app/public/data/celegans/slices/xy_labels_z61.png) |
 
 ### 5.1 Held-Out 3D Touching-Nuclei Benchmark (RTX 4050 6 GB, FP16 AMP)
 | Method | Dice | AJI | PQ | F1 | CTC SEG | CTC DET | Detected / GT | Latency (ms) | Peak VRAM | Params |
