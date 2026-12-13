@@ -70,8 +70,8 @@ export default function Nucleus3DViewer({
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x040811);
 
-    const camera = new THREE.PerspectiveCamera(45, width / height, 0.05, 100);
-    camera.position.set(1.75, 1.35, 2.05);
+    const camera = new THREE.PerspectiveCamera(40, width / height, 0.05, 100);
+    camera.position.set(1.42, 1.08, 1.58);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     renderer.setSize(width, height);
@@ -227,11 +227,13 @@ export default function Nucleus3DViewer({
       ref={mountRef}
       style={{
         width: "100%",
-        height: "520px",
+        height: "100%",
+        minHeight: "510px",
         borderRadius: "10px",
         overflow: "hidden",
         border: "1px solid rgba(56, 189, 248, 0.22)",
         cursor: "grab",
+        boxSizing: "border-box",
       }}
     />
   );

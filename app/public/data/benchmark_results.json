@@ -6,33 +6,144 @@
   },
   "training_history": {
     "train_loss": [
-      2.7352,
-      2.3106,
-      2.1166,
-      1.9254,
-      1.7335,
-      1.5433,
-      1.3207,
-      1.0919,
-      0.8951,
-      0.7508,
-      0.6588,
-      0.6008
+      3.1576,
+      2.2468,
+      1.9554,
+      1.6219,
+      1.2491,
+      0.8967,
+      0.6487,
+      0.5282,
+      0.4667,
+      0.4122,
+      0.3456,
+      0.2513,
+      0.1849,
+      0.1445,
+      0.12,
+      0.1055,
+      0.0918,
+      0.0834,
+      0.0738,
+      0.066,
+      0.0601,
+      0.0583,
+      0.0567,
+      0.0519
     ],
     "val_loss": [
-      2.372,
-      2.1774,
-      1.9771,
-      1.7841,
-      1.5867,
-      1.3959,
-      1.1573,
-      0.9542,
-      0.7829,
-      0.6926,
-      0.6384,
-      0.5936
+      2.346,
+      2.0456,
+      1.7223,
+      1.3399,
+      0.9681,
+      0.688,
+      0.5617,
+      0.4913,
+      0.4469,
+      0.3991,
+      0.3411,
+      0.2692,
+      0.2244,
+      0.2032,
+      0.1898,
+      0.1825,
+      0.1771,
+      0.1675,
+      0.1657,
+      0.1611,
+      0.1614,
+      0.1617,
+      0.1569,
+      0.1576
     ]
+  },
+  "cells3d": {
+    "name": "Real 3D Confocal Cells & Nuclei (cells3d)",
+    "volume_id": "skimage_cells3d_dual_channel",
+    "shape_zyx": [
+      60,
+      256,
+      256
+    ],
+    "spacing_zyx": [
+      0.29,
+      0.26,
+      0.26
+    ],
+    "num_nuclei": 179,
+    "has_membrane_channel": true,
+    "z_slices": [
+      {
+        "z": 4,
+        "raw": "/data/cells3d/slices/xy_raw_z4.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z4.png",
+        "fg": "/data/cells3d/slices/xy_fg_z4.png",
+        "bd": "/data/cells3d/slices/xy_bd_z4.png",
+        "labels": "/data/cells3d/slices/xy_labels_z4.png"
+      },
+      {
+        "z": 11,
+        "raw": "/data/cells3d/slices/xy_raw_z11.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z11.png",
+        "fg": "/data/cells3d/slices/xy_fg_z11.png",
+        "bd": "/data/cells3d/slices/xy_bd_z11.png",
+        "labels": "/data/cells3d/slices/xy_labels_z11.png"
+      },
+      {
+        "z": 18,
+        "raw": "/data/cells3d/slices/xy_raw_z18.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z18.png",
+        "fg": "/data/cells3d/slices/xy_fg_z18.png",
+        "bd": "/data/cells3d/slices/xy_bd_z18.png",
+        "labels": "/data/cells3d/slices/xy_labels_z18.png"
+      },
+      {
+        "z": 25,
+        "raw": "/data/cells3d/slices/xy_raw_z25.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z25.png",
+        "fg": "/data/cells3d/slices/xy_fg_z25.png",
+        "bd": "/data/cells3d/slices/xy_bd_z25.png",
+        "labels": "/data/cells3d/slices/xy_labels_z25.png"
+      },
+      {
+        "z": 33,
+        "raw": "/data/cells3d/slices/xy_raw_z33.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z33.png",
+        "fg": "/data/cells3d/slices/xy_fg_z33.png",
+        "bd": "/data/cells3d/slices/xy_bd_z33.png",
+        "labels": "/data/cells3d/slices/xy_labels_z33.png"
+      },
+      {
+        "z": 40,
+        "raw": "/data/cells3d/slices/xy_raw_z40.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z40.png",
+        "fg": "/data/cells3d/slices/xy_fg_z40.png",
+        "bd": "/data/cells3d/slices/xy_bd_z40.png",
+        "labels": "/data/cells3d/slices/xy_labels_z40.png"
+      },
+      {
+        "z": 47,
+        "raw": "/data/cells3d/slices/xy_raw_z47.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z47.png",
+        "fg": "/data/cells3d/slices/xy_fg_z47.png",
+        "bd": "/data/cells3d/slices/xy_bd_z47.png",
+        "labels": "/data/cells3d/slices/xy_labels_z47.png"
+      },
+      {
+        "z": 55,
+        "raw": "/data/cells3d/slices/xy_raw_z55.png",
+        "membrane": "/data/cells3d/slices/xy_membrane_z55.png",
+        "fg": "/data/cells3d/slices/xy_fg_z55.png",
+        "bd": "/data/cells3d/slices/xy_bd_z55.png",
+        "labels": "/data/cells3d/slices/xy_labels_z55.png"
+      }
+    ],
+    "xz_raw": "/data/cells3d/slices/xz_raw.png",
+    "yz_raw": "/data/cells3d/slices/yz_raw.png",
+    "xz_labels": "/data/cells3d/slices/xz_labels.png",
+    "yz_labels": "/data/cells3d/slices/yz_labels.png",
+    "instances_3d_url": "/data/cells3d/instances_3d.json"
   },
   "celegans": {
     "name": "C. elegans Reference (NucVerse3D Output)",
@@ -48,14 +159,61 @@
       1.0
     ],
     "num_nuclei": 516,
-    "slices": {
-      "xy_binary": "/data/celegans/slices/xy_binary.png",
-      "xz_binary": "/data/celegans/slices/xz_binary.png",
-      "yz_binary": "/data/celegans/slices/yz_binary.png",
-      "xy_labels": "/data/celegans/slices/xy_labels.png",
-      "xz_labels": "/data/celegans/slices/xz_labels.png",
-      "yz_labels": "/data/celegans/slices/yz_labels.png"
-    },
+    "has_membrane_channel": false,
+    "z_slices": [
+      {
+        "z": 10,
+        "raw": "/data/celegans/slices/xy_binary_z10.png",
+        "fg": "/data/celegans/slices/xy_binary_z10.png",
+        "labels": "/data/celegans/slices/xy_labels_z10.png"
+      },
+      {
+        "z": 27,
+        "raw": "/data/celegans/slices/xy_binary_z27.png",
+        "fg": "/data/celegans/slices/xy_binary_z27.png",
+        "labels": "/data/celegans/slices/xy_labels_z27.png"
+      },
+      {
+        "z": 44,
+        "raw": "/data/celegans/slices/xy_binary_z44.png",
+        "fg": "/data/celegans/slices/xy_binary_z44.png",
+        "labels": "/data/celegans/slices/xy_labels_z44.png"
+      },
+      {
+        "z": 61,
+        "raw": "/data/celegans/slices/xy_binary_z61.png",
+        "fg": "/data/celegans/slices/xy_binary_z61.png",
+        "labels": "/data/celegans/slices/xy_labels_z61.png"
+      },
+      {
+        "z": 78,
+        "raw": "/data/celegans/slices/xy_binary_z78.png",
+        "fg": "/data/celegans/slices/xy_binary_z78.png",
+        "labels": "/data/celegans/slices/xy_labels_z78.png"
+      },
+      {
+        "z": 95,
+        "raw": "/data/celegans/slices/xy_binary_z95.png",
+        "fg": "/data/celegans/slices/xy_binary_z95.png",
+        "labels": "/data/celegans/slices/xy_labels_z95.png"
+      },
+      {
+        "z": 112,
+        "raw": "/data/celegans/slices/xy_binary_z112.png",
+        "fg": "/data/celegans/slices/xy_binary_z112.png",
+        "labels": "/data/celegans/slices/xy_labels_z112.png"
+      },
+      {
+        "z": 129,
+        "raw": "/data/celegans/slices/xy_binary_z129.png",
+        "fg": "/data/celegans/slices/xy_binary_z129.png",
+        "labels": "/data/celegans/slices/xy_labels_z129.png"
+      }
+    ],
+    "xz_raw": "/data/celegans/slices/xz_binary.png",
+    "yz_raw": "/data/celegans/slices/yz_binary.png",
+    "xz_labels": "/data/celegans/slices/xz_labels.png",
+    "yz_labels": "/data/celegans/slices/yz_labels.png",
     "instances_3d_url": "/data/celegans/instances_3d.json"
   },
   "benchmark_volume": {
@@ -71,20 +229,93 @@
       0.5
     ],
     "gt_nuclei": 14,
-    "best_detected_nuclei": 3,
-    "slices": {
-      "xy_raw": "/data/benchmark/slices/xy_raw.png",
-      "xz_raw": "/data/benchmark/slices/xz_raw.png",
-      "yz_raw": "/data/benchmark/slices/yz_raw.png",
-      "xy_gt": "/data/benchmark/slices/xy_gt.png",
-      "xy_fg_prob": "/data/benchmark/slices/xy_fg_prob.png",
-      "xy_bd_prob": "/data/benchmark/slices/xy_bd_prob.png",
+    "best_detected_nuclei": 12,
+    "has_membrane_channel": false,
+    "z_slices": [
+      {
+        "z": 4,
+        "raw": "/data/benchmark/slices/xy_raw_z4.png",
+        "gt": "/data/benchmark/slices/xy_gt_z4.png",
+        "fg": "/data/benchmark/slices/xy_fg_z4.png",
+        "bd": "/data/benchmark/slices/xy_bd_z4.png",
+        "labels": "/data/benchmark/slices/xy_labels_z4.png",
+        "error": "/data/benchmark/slices/xy_error_z4.png"
+      },
+      {
+        "z": 7,
+        "raw": "/data/benchmark/slices/xy_raw_z7.png",
+        "gt": "/data/benchmark/slices/xy_gt_z7.png",
+        "fg": "/data/benchmark/slices/xy_fg_z7.png",
+        "bd": "/data/benchmark/slices/xy_bd_z7.png",
+        "labels": "/data/benchmark/slices/xy_labels_z7.png",
+        "error": "/data/benchmark/slices/xy_error_z7.png"
+      },
+      {
+        "z": 10,
+        "raw": "/data/benchmark/slices/xy_raw_z10.png",
+        "gt": "/data/benchmark/slices/xy_gt_z10.png",
+        "fg": "/data/benchmark/slices/xy_fg_z10.png",
+        "bd": "/data/benchmark/slices/xy_bd_z10.png",
+        "labels": "/data/benchmark/slices/xy_labels_z10.png",
+        "error": "/data/benchmark/slices/xy_error_z10.png"
+      },
+      {
+        "z": 13,
+        "raw": "/data/benchmark/slices/xy_raw_z13.png",
+        "gt": "/data/benchmark/slices/xy_gt_z13.png",
+        "fg": "/data/benchmark/slices/xy_fg_z13.png",
+        "bd": "/data/benchmark/slices/xy_bd_z13.png",
+        "labels": "/data/benchmark/slices/xy_labels_z13.png",
+        "error": "/data/benchmark/slices/xy_error_z13.png"
+      },
+      {
+        "z": 17,
+        "raw": "/data/benchmark/slices/xy_raw_z17.png",
+        "gt": "/data/benchmark/slices/xy_gt_z17.png",
+        "fg": "/data/benchmark/slices/xy_fg_z17.png",
+        "bd": "/data/benchmark/slices/xy_bd_z17.png",
+        "labels": "/data/benchmark/slices/xy_labels_z17.png",
+        "error": "/data/benchmark/slices/xy_error_z17.png"
+      },
+      {
+        "z": 20,
+        "raw": "/data/benchmark/slices/xy_raw_z20.png",
+        "gt": "/data/benchmark/slices/xy_gt_z20.png",
+        "fg": "/data/benchmark/slices/xy_fg_z20.png",
+        "bd": "/data/benchmark/slices/xy_bd_z20.png",
+        "labels": "/data/benchmark/slices/xy_labels_z20.png",
+        "error": "/data/benchmark/slices/xy_error_z20.png"
+      },
+      {
+        "z": 23,
+        "raw": "/data/benchmark/slices/xy_raw_z23.png",
+        "gt": "/data/benchmark/slices/xy_gt_z23.png",
+        "fg": "/data/benchmark/slices/xy_fg_z23.png",
+        "bd": "/data/benchmark/slices/xy_bd_z23.png",
+        "labels": "/data/benchmark/slices/xy_labels_z23.png",
+        "error": "/data/benchmark/slices/xy_error_z23.png"
+      },
+      {
+        "z": 27,
+        "raw": "/data/benchmark/slices/xy_raw_z27.png",
+        "gt": "/data/benchmark/slices/xy_gt_z27.png",
+        "fg": "/data/benchmark/slices/xy_fg_z27.png",
+        "bd": "/data/benchmark/slices/xy_bd_z27.png",
+        "labels": "/data/benchmark/slices/xy_labels_z27.png",
+        "error": "/data/benchmark/slices/xy_error_z27.png"
+      }
+    ],
+    "xz_raw": "/data/benchmark/slices/xz_raw.png",
+    "yz_raw": "/data/benchmark/slices/yz_raw.png",
+    "xz_labels": "/data/benchmark/slices/xz_labels.png",
+    "yz_labels": "/data/benchmark/slices/yz_labels.png",
+    "comparison_slices": {
+      "xy_gt": "/data/benchmark/slices/xy_gt_z17.png",
       "xy_grad_field": "/data/benchmark/slices/xy_grad_field.png",
       "xy_classical": "/data/benchmark/slices/xy_classical.png",
+      "xy_monai": "/data/benchmark/slices/xy_monai.png",
       "xy_dist_ws": "/data/benchmark/slices/xy_dist_ws.png",
       "xy_boundary_ws": "/data/benchmark/slices/xy_boundary_ws.png",
-      "xz_boundary_ws": "/data/benchmark/slices/xz_boundary_ws.png",
-      "yz_boundary_ws": "/data/benchmark/slices/yz_boundary_ws.png",
       "xy_grad_flow": "/data/benchmark/slices/xy_grad_flow.png"
     },
     "instances_3d_url": "/data/benchmark/instances_3d.json"
@@ -101,53 +332,68 @@
       "f1": 0.8,
       "detected_nuclei": 11,
       "gt_nuclei": 14,
-      "latency_ms": 593.2,
+      "latency_ms": 271.3,
       "peak_vram_mb": 0.0,
       "params": 0
     },
     {
-      "method": "Compact 3D U-Net + Distance WS",
-      "dice": 0.9998,
-      "iou": 0.9996,
-      "aji": 0.6616,
-      "pq": 0.6997,
+      "method": "MONAI SegResNet3D (SlidingWindow)",
+      "dice": 0.9992,
+      "iou": 0.9984,
+      "aji": 0.5992,
+      "pq": 0.7065,
       "precision": 0.9091,
       "recall": 0.7143,
       "f1": 0.8,
       "detected_nuclei": 11,
       "gt_nuclei": 14,
-      "latency_ms": 1251.1,
-      "peak_vram_mb": 30.6,
+      "latency_ms": 511.0,
+      "peak_vram_mb": 50.8,
+      "params": 1176186
+    },
+    {
+      "method": "Compact ResUNet3D + Distance WS",
+      "dice": 1.0,
+      "iou": 1.0,
+      "aji": 0.6619,
+      "pq": 0.7,
+      "precision": 0.9091,
+      "recall": 0.7143,
+      "f1": 0.8,
+      "detected_nuclei": 11,
+      "gt_nuclei": 14,
+      "latency_ms": 383.7,
+      "peak_vram_mb": 44.12,
       "params": 357956
     },
     {
-      "method": "Multi-Task Boundary-Aware 3D U-Net",
+      "method": "Multi-Task Boundary-Aware ResUNet3D",
+      "dice": 1.0,
+      "iou": 1.0,
+      "aji": 0.6939,
+      "pq": 0.7009,
+      "precision": 0.8333,
+      "recall": 0.7143,
+      "f1": 0.7692,
+      "detected_nuclei": 12,
+      "gt_nuclei": 14,
+      "latency_ms": 501.4,
+      "peak_vram_mb": 44.12,
+      "params": 357956
+    },
+    {
+      "method": "ResUNet3D + Gradient-Flow Grouping",
       "dice": 0.9998,
       "iou": 0.9996,
-      "aji": 0.1566,
-      "pq": 0.1174,
-      "precision": 0.3333,
-      "recall": 0.0714,
-      "f1": 0.1176,
-      "detected_nuclei": 3,
+      "aji": 0.4785,
+      "pq": 0.6113,
+      "precision": 0.8,
+      "recall": 0.5714,
+      "f1": 0.6667,
+      "detected_nuclei": 10,
       "gt_nuclei": 14,
-      "latency_ms": 1280.0,
-      "peak_vram_mb": 30.6,
-      "params": 357956
-    },
-    {
-      "method": "3D U-Net + Gradient-Flow Grouping",
-      "dice": 0.9939,
-      "iou": 0.9879,
-      "aji": 0.211,
-      "pq": 0.1095,
-      "precision": 0.25,
-      "recall": 0.0714,
-      "f1": 0.1111,
-      "detected_nuclei": 4,
-      "gt_nuclei": 14,
-      "latency_ms": 1023.1,
-      "peak_vram_mb": 30.6,
+      "latency_ms": 271.1,
+      "peak_vram_mb": 44.12,
       "params": 357956
     }
   ]
