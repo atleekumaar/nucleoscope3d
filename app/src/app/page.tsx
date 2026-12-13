@@ -12,7 +12,7 @@ import {
   Microscope,
   Sparkles,
 } from "lucide-react";
-import type { NucleusInstance3D } from "@/components/Nucleus3DViewer";
+import type { ColorMode3D, NucleusInstance3D } from "@/components/Nucleus3DViewer";
 
 const Nucleus3DViewer = dynamic(() => import("@/components/Nucleus3DViewer"), {
   ssr: false,
@@ -23,7 +23,7 @@ const Nucleus3DViewer = dynamic(() => import("@/components/Nucleus3DViewer"), {
   ),
 });
 
-interface ZSliceEntry {
+interface ZSliceItem {
   z: number;
   raw: string;
   membrane?: string;
@@ -34,16 +34,16 @@ interface ZSliceEntry {
   error?: string;
 }
 
-interface DatasetEntry {
+interface VolumeMeta {
   name: string;
-  volume_id: string;
+  volume_id?: string;
   shape_zyx: number[];
   spacing_zyx: number[];
   num_nuclei?: number;
   gt_nuclei?: number;
   best_detected_nuclei?: number;
-  has_membrane_channel: boolean;
-  z_slices: ZSliceEntry[];
+  has_membrane_channel?: boolean;
+  z_slices: ZSliceItem[];
   xz_raw: string;
   yz_raw: string;
   xz_labels: string;
@@ -68,43 +68,56 @@ interface BenchmarkRow {
   params: number;
 }
 
-interface BenchmarkSummary {
-  hardware: { gpu: string; torch_version: string; fp16_amp: boolean };
-  training_history: { train_loss: number[]; val_loss: number[] };
-  cells3d: DatasetEntry;
-  celegans: DatasetEntry;
-  benchmark_volume: DatasetEntry;
-  benchmarks: BenchmarkRow[];
+interface LowSnrRow {
+  method: string;
+  dice: number;
+  aji: number;
+  pq: number;
+  detected_nuclei: number;
 }
 
-type DatasetKey = "cells3d" | "celegans" | "benchmark_volume";
-type ViewTab = "research" | "comparison" | "analytics";
+interface BenchmarkSummary {
+  hardware: {
+    gpu: string;
+    torch_version: string;
+    fp16_amp: boolean;
+  };
+  training_history: {
+    train_loss: number[];
+    val_loss: number[];
+  };
+  cells3d: VolumeMeta;
+  celegans: VolumeMeta;
+  benchmark_volume: VolumeMeta;
+  benchmarks: BenchmarkRow[];
+  low_snr_stress_test?: LowSnrRow[];
+}
 
-export default function NucleoScopeResearchViewer() {
+type DatasetKey = "cells3d" | "celegans" | "benchmark";
+type ViewTab = "workstation" | "comparison" | "benchmark";
+
+export default function NucleoScopeWorkstation() {
   const [data, setData] = useState<BenchmarkSummary | null>(null);
+  const [activeTab, setActiveTab] = useState<ViewTab>("workstation");
   const [activeDataset, setActiveDataset] = useState<DatasetKey>("cells3d");
-  const [activeTab, setActiveTab] = useState<ViewTab>("research");
-
   const [instances, setInstances] = useState<NucleusInstance3D[]>([]);
   const [hiddenIds, setHiddenIds] = useState<Set<number>>(new Set());
   const [selectedId, setSelectedId] = useState<number | null>(null);
 
-  // 3D viewport controls
-  const [opacity, setOpacity] = useState<number>(0.9);
+  // 3D Viewport controls
+  const [colorMode, setColorMode] = useState<ColorMode3D>("instance");
+  const [opacity, setOpacity] = useState<number>(0.92);
   const [pointSize, setPointSize] = useState<number>(0.032);
-  const [glassMode, setGlassMode] = useState<boolean>(false);
-  const [colorByVolume, setColorByVolume] = useState<boolean>(false);
 
-  // Synchronized orthogonal slice & Napari-style layer controls
-  const [zIdx, setZIdx] = useState<number>(3);
+  // Synchronized Z-slice & Napari-style layers
+  const [sliceIdx, setSliceIdx] = useState<number>(3);
   const [showRaw, setShowRaw] = useState<boolean>(true);
-  const [showMembrane, setShowMembrane] = useState<boolean>(false);
-  const [showFg, setShowFg] = useState<boolean>(false);
-  const [showBd, setShowBd] = useState<boolean>(false);
+  const [showMembraneOrGt, setShowMembraneOrGt] = useState<boolean>(false);
   const [showLabels, setShowLabels] = useState<boolean>(true);
+  const [showBoundary, setShowBoundary] = useState<boolean>(false);
   const [showError, setShowError] = useState<boolean>(false);
   const [labelOpacity, setLabelOpacity] = useState<number>(0.72);
-  const [splitCompare, setSplitCompare] = useState<number>(50);
+  const [boundaryOpacity, setBoundaryOpacity] = useState<number>(0.65);
 
   useEffect(() => {
     fetch("/data/benchmark_results.json")
@@ -113,40 +126,28 @@ export default function NucleoScopeResearchViewer() {
       .catch((err) => console.error("Failed to load benchmark_results.json", err));
   }, []);
 
+  const currentMeta: VolumeMeta | null = useMemo(() => {
+    if (!data) return null;
+    if (activeDataset === "cells3d") return data.cells3d;
+    if (activeDataset === "celegans") return data.celegans;
+    return data.benchmark_volume;
+  }, [data, activeDataset]);
+
   useEffect(() => {
-    if (!data) return;
-    const ds = data[activeDataset];
+    if (!currentMeta) return;
     setSelectedId(null);
     setHiddenIds(new Set());
-    setZIdx(Math.floor(ds.z_slices.length / 2));
-    fetch(ds.instances_3d_url)
+    setSliceIdx(Math.floor((currentMeta.z_slices?.length || 1) / 2));
+    fetch(currentMeta.instances_3d_url)
       .then((r) => r.json())
       .then((inst: NucleusInstance3D[]) => setInstances(inst))
       .catch((err) => console.error("Failed to load 3D instances", err));
-  }, [data, activeDataset]);
+  }, [currentMeta]);
 
-  const selectedInstance = useMemo(
-    () => instances.find((i) => i.label_id === selectedId) ?? null,
+  const selectedNucleus = useMemo(
+    () => instances.find((i) => i.label_id === selectedId) || null,
     [instances, selectedId]
   );
-
-  const volumeHistogram = useMemo(() => {
-    if (instances.length === 0) return [];
-    const vols = instances.map((i) => i.volume_um3);
-    const minV = Math.min(...vols);
-    const maxV = Math.max(...vols);
-    const bins = 8;
-    const step = Math.max(1e-3, (maxV - minV) / bins);
-    const counts = Array.from({ length: bins }, (_, idx) => ({
-      label: `${Math.round(minV + idx * step)}`,
-      count: 0,
-    }));
-    for (const v of vols) {
-      const b = Math.min(bins - 1, Math.floor((v - minV) / step));
-      counts[b].count += 1;
-    }
-    return counts;
-  }, [instances]);
 
   const exportCsv = () => {
     const header = [
@@ -154,11 +155,11 @@ export default function NucleoScopeResearchViewer() {
       "voxel_count",
       "volume_um3",
       "surface_voxels",
+      "nn_distance_um",
       "boundary_confidence",
       "centroid_z",
       "centroid_y",
       "centroid_x",
-      "extent",
       "solidity",
     ].join(",");
     const rows = instances.map((i) =>
@@ -167,11 +168,11 @@ export default function NucleoScopeResearchViewer() {
         i.voxel_count,
         i.volume_um3.toFixed(2),
         i.surface_voxels ?? 0,
+        i.nn_distance_um ?? 0,
         i.boundary_confidence ?? 0,
         i.centroid_zyx[0],
         i.centroid_zyx[1],
         i.centroid_zyx[2],
-        i.extent,
         i.solidity,
       ].join(",")
     );
@@ -179,7 +180,7 @@ export default function NucleoScopeResearchViewer() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `nucleoscope3d_${activeDataset}_morphology.csv`;
+    a.download = `nucleoscope3d_${activeDataset}_phenotyping.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -193,7 +194,7 @@ export default function NucleoScopeResearchViewer() {
     });
   };
 
-  if (!data) {
+  if (!data || !currentMeta) {
     return (
       <main className="container">
         <div className="panel mono">Loading NucleoScope3D Research Viewer...</div>
@@ -201,446 +202,321 @@ export default function NucleoScopeResearchViewer() {
     );
   }
 
-  const ds = data[activeDataset];
-  const currentSlice = ds.z_slices[Math.min(zIdx, ds.z_slices.length - 1)];
-  const zPct = ((currentSlice?.z ?? 0) / Math.max(1, ds.shape_zyx[0] - 1)) * 100;
+  const zList = currentMeta.z_slices || [];
+  const activeSlice = zList[Math.min(sliceIdx, Math.max(0, zList.length - 1))];
+  const zPct = activeSlice
+    ? (activeSlice.z / Math.max(1, currentMeta.shape_zyx[0] - 1)) * 100
+    : 50;
 
   return (
-    <main className="container" style={{ maxWidth: 1520 }}>
+    <main className="container">
       {/* Header */}
       <header
         className="panel"
         style={{
-          marginBottom: "0.9rem",
+          marginBottom: "1rem",
           display: "flex",
           flexWrap: "wrap",
           justifyContent: "space-between",
           alignItems: "center",
-          gap: "0.85rem",
+          gap: "1rem",
         }}
       >
         <div>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap" }}>
             <Microscope size={22} color="#00e5ff" />
-            <h1 style={{ fontSize: "1.3rem", fontWeight: 700, letterSpacing: "-0.02em" }}>
-              NucleoScope3D · Research Viewer
+            <h1 style={{ fontSize: "1.35rem", fontWeight: 700, letterSpacing: "-0.02em" }}>
+              NucleoScope3D
             </h1>
             <span
               className="mono"
               style={{
                 fontSize: "0.72rem",
-                padding: "0.15rem 0.55rem",
+                padding: "0.15rem 0.5rem",
                 borderRadius: "999px",
                 background: "rgba(0, 229, 255, 0.12)",
                 color: "#00e5ff",
                 border: "1px solid rgba(0, 229, 255, 0.3)",
               }}
             >
-              PyTorch + MONAI · FP16
+              VBC BioOptics Research Viewer · FP16 MONAI + PyTorch
             </span>
           </div>
-          <p style={{ color: "var(--text-muted)", fontSize: "0.82rem", marginTop: "0.2rem" }}>
-            {data.hardware.gpu} · Shape {ds.shape_zyx.join("×")} · Spacing{" "}
-            {ds.spacing_zyx.join("×")} µm · {instances.length} 3D Nuclei
+          <p style={{ color: "var(--text-muted)", fontSize: "0.84rem", marginTop: "0.2rem" }}>
+            {currentMeta.name} · Shape {currentMeta.shape_zyx.join("×")} · Spacing{" "}
+            {currentMeta.spacing_zyx.join("×")} µm · {instances.length} 3D Nuclei
           </p>
         </div>
 
-        {/* Dataset Switcher */}
         <div style={{ display: "flex", gap: "0.45rem", flexWrap: "wrap" }}>
           <button
             className={`btn ${activeDataset === "cells3d" ? "btn-active" : ""}`}
             onClick={() => setActiveDataset("cells3d")}
           >
-            Real 3D Confocal (cells3d)
+            3D Confocal (cells3d)
           </button>
           <button
             className={`btn ${activeDataset === "celegans" ? "btn-active" : ""}`}
             onClick={() => setActiveDataset("celegans")}
           >
-            C. elegans ({data.celegans.num_nuclei} nuclei)
+            C. elegans ({data.celegans.num_nuclei})
           </button>
           <button
-            className={`btn ${activeDataset === "benchmark_volume" ? "btn-active" : ""}`}
-            onClick={() => setActiveDataset("benchmark_volume")}
+            className={`btn ${activeDataset === "benchmark" ? "btn-active" : ""}`}
+            onClick={() => setActiveDataset("benchmark")}
           >
             Touching-Nuclei Benchmark
           </button>
         </div>
       </header>
 
-      {/* Navigation Tabs */}
-      <nav className="tab-bar" style={{ marginBottom: "0.9rem" }}>
-        <button
-          className={`btn ${activeTab === "research" ? "btn-active" : ""}`}
-          onClick={() => setActiveTab("research")}
-        >
-          <Box size={15} /> 3-Column Research Viewer (3D + Orthogonal + Layers)
-        </button>
-        <button
-          className={`btn ${activeTab === "comparison" ? "btn-active" : ""}`}
-          onClick={() => setActiveTab("comparison")}
-        >
-          <Layers size={15} /> NISNet3D Comparison &amp; Benchmarks
-        </button>
-        <button
-          className={`btn ${activeTab === "analytics" ? "btn-active" : ""}`}
-          onClick={() => setActiveTab("analytics")}
-        >
-          <Activity size={15} /> Nucleus Analytics &amp; CSV
+      {/* Navigation */}
+      <nav className="tab-bar" style={{ justifyContent: "space-between", alignItems: "center" }}>
+        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+          <button
+            className={`btn ${activeTab === "workstation" ? "btn-active" : ""}`}
+            onClick={() => setActiveTab("workstation")}
+          >
+            <Box size={15} /> 3D Research Workstation
+          </button>
+          <button
+            className={`btn ${activeTab === "comparison" ? "btn-active" : ""}`}
+            onClick={() => setActiveTab("comparison")}
+          >
+            <Layers size={15} /> NISNet3D Method Comparison
+          </button>
+          <button
+            className={`btn ${activeTab === "benchmark" ? "btn-active" : ""}`}
+            onClick={() => setActiveTab("benchmark")}
+          >
+            <Activity size={15} /> Benchmark &amp; Low-SNR Stress Test
+          </button>
+        </div>
+
+        <button className="btn" onClick={exportCsv}>
+          <Download size={15} /> Export Phenotyping CSV
         </button>
       </nav>
 
-      {/* PRIMARY: 3-COLUMN RESEARCH VIEWER */}
-      {activeTab === "research" && currentSlice && (
-        <div className="research-grid">
-          {/* LEFT: MICROSCOPY EXPLORER + SYNCHRONIZED ORTHOGONAL PLANES */}
-          <div
-            className="panel"
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "0.7rem",
-              overflow: "hidden",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                gap: "0.5rem",
-              }}
-            >
-              <h2
-                style={{
-                  fontSize: "0.88rem",
-                  fontWeight: 600,
-                  whiteSpace: "nowrap",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                }}
-              >
-                Microscopy Explorer (XY / XZ / YZ)
-              </h2>
-              <span
-                className="mono"
-                style={{
-                  fontSize: "0.73rem",
-                  color: "#00e5ff",
-                  whiteSpace: "nowrap",
-                  flexShrink: 0,
-                  padding: "0.1rem 0.45rem",
-                  borderRadius: "6px",
-                  background: "rgba(0, 229, 255, 0.1)",
-                  border: "1px solid rgba(0, 229, 255, 0.25)",
-                }}
-              >
-                Z = {currentSlice.z} / {ds.shape_zyx[0] - 1}
+      {/* TAB 1: 3-COLUMN RESEARCH WORKSTATION */}
+      {activeTab === "workstation" && (
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "minmax(280px, 1.05fr) minmax(380px, 1.6fr) minmax(260px, 0.95fr)",
+            gap: "1rem",
+            alignItems: "start",
+          }}
+        >
+          {/* LEFT: Synchronized Orthogonal Explorer + Napari Layers */}
+          <section className="panel" style={{ display: "grid", gap: "0.85rem" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <h2 style={{ fontSize: "0.95rem", fontWeight: 600 }}>Orthogonal Explorer</h2>
+              <span className="mono" style={{ fontSize: "0.75rem", color: "#00e5ff" }}>
+                Z = {activeSlice?.z ?? 0} / {currentMeta.shape_zyx[0] - 1}
               </span>
             </div>
 
-            {/* Z-Slice Slider (updates XY image + XZ/YZ crosshair) */}
-            <label
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: "0.25rem",
-                fontSize: "0.78rem",
-                color: "var(--text-muted)",
-              }}
-            >
-              <span>Synchronized Z-Slice Position</span>
-              <input
-                type="range"
-                min={0}
-                max={ds.z_slices.length - 1}
-                value={zIdx}
-                onChange={(e) => setZIdx(parseInt(e.target.value, 10))}
-                style={{ width: "100%", margin: 0 }}
-              />
-            </label>
-
-            {/* Layered XY View (Napari-style compositing) */}
-            <div
-              style={{
-                position: "relative",
-                width: "100%",
-                aspectRatio: "1 / 1",
-                background: "#040811",
-                borderRadius: 8,
-                overflow: "hidden",
-                border: "1px solid rgba(56, 189, 248, 0.2)",
-                flexShrink: 0,
-              }}
-            >
-              {showRaw && (
-                <img
-                  src={currentSlice.raw}
-                  alt="Raw XY"
-                  style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain" }}
-                />
-              )}
-              {showMembrane && currentSlice.membrane && (
-                <img
-                  src={currentSlice.membrane}
-                  alt="Membrane XY"
-                  style={{
-                    position: "absolute",
-                    inset: 0,
-                    width: "100%",
-                    height: "100%",
-                    objectFit: "contain",
-                    opacity: 0.65,
-                    mixBlendMode: "screen",
-                  }}
-                />
-              )}
-              {showFg && currentSlice.fg && (
-                <img
-                  src={currentSlice.fg}
-                  alt="Foreground Prob"
-                  style={{
-                    position: "absolute",
-                    inset: 0,
-                    width: "100%",
-                    height: "100%",
-                    objectFit: "contain",
-                    opacity: 0.6,
-                    mixBlendMode: "screen",
-                  }}
-                />
-              )}
-              {showBd && currentSlice.bd && (
-                <img
-                  src={currentSlice.bd}
-                  alt="Boundary Prob"
-                  style={{
-                    position: "absolute",
-                    inset: 0,
-                    width: "100%",
-                    height: "100%",
-                    objectFit: "contain",
-                    opacity: 0.75,
-                    mixBlendMode: "screen",
-                  }}
-                />
-              )}
-              {showLabels && (
-                <img
-                  src={currentSlice.labels}
-                  alt="Instance Labels"
-                  style={{
-                    position: "absolute",
-                    inset: 0,
-                    width: "100%",
-                    height: "100%",
-                    objectFit: "contain",
-                    opacity: labelOpacity,
-                    mixBlendMode: "screen",
-                  }}
-                />
-              )}
-              {showError && currentSlice.error && (
-                <img
-                  src={currentSlice.error}
-                  alt="Error Map"
-                  style={{
-                    position: "absolute",
-                    inset: 0,
-                    width: "100%",
-                    height: "100%",
-                    objectFit: "contain",
-                    opacity: 0.85,
-                  }}
-                />
-              )}
-            </div>
-
-            {/* XZ & YZ Orthogonal Planes with Shared Z Crosshair */}
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.5rem" }}>
-              <div className="card" style={{ padding: "0.45rem", position: "relative" }}>
-                <div className="mono" style={{ fontSize: "0.7rem", color: "var(--text-muted)", marginBottom: 3 }}>
-                  XZ Plane
-                </div>
-                <div style={{ position: "relative", width: "100%", height: 88, background: "#040811", overflow: "hidden", borderRadius: 6 }}>
-                  <img
-                    src={showLabels ? ds.xz_labels : ds.xz_raw}
-                    alt="XZ"
-                    style={{ width: "100%", height: "100%", objectFit: "fill" }}
-                  />
-                  <div
-                    style={{
-                      position: "absolute",
-                      left: 0,
-                      right: 0,
-                      top: `${zPct}%`,
-                      height: 1.5,
-                      background: "#00e5ff",
-                      boxShadow: "0 0 6px #00e5ff",
-                    }}
-                  />
-                </div>
-              </div>
-              <div className="card" style={{ padding: "0.45rem", position: "relative" }}>
-                <div className="mono" style={{ fontSize: "0.7rem", color: "var(--text-muted)", marginBottom: 3 }}>
-                  YZ Plane
-                </div>
-                <div style={{ position: "relative", width: "100%", height: 88, background: "#040811", overflow: "hidden", borderRadius: 6 }}>
-                  <img
-                    src={showLabels ? ds.yz_labels : ds.yz_raw}
-                    alt="YZ"
-                    style={{ width: "100%", height: "100%", objectFit: "fill" }}
-                  />
-                  <div
-                    style={{
-                      position: "absolute",
-                      left: 0,
-                      right: 0,
-                      top: `${zPct}%`,
-                      height: 1.5,
-                      background: "#ffb300",
-                      boxShadow: "0 0 6px #ffb300",
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Napari-style Layer Controls */}
-            <div className="card" style={{ padding: "0.75rem", display: "flex", flexDirection: "column", gap: "0.55rem" }}>
-              <div style={{ fontSize: "0.78rem", fontWeight: 600 }}>
-                Napari-Style Layers
-              </div>
-              <div className="layer-grid">
-                <label className="layer-item">
-                  <input type="checkbox" checked={showRaw} onChange={(e) => setShowRaw(e.target.checked)} />
-                  <span>Raw Nuclei</span>
-                </label>
-                <label className="layer-item">
-                  <input type="checkbox" checked={showLabels} onChange={(e) => setShowLabels(e.target.checked)} />
-                  <span>Instance Labels</span>
-                </label>
-                {currentSlice.membrane && (
-                  <label className="layer-item">
-                    <input type="checkbox" checked={showMembrane} onChange={(e) => setShowMembrane(e.target.checked)} />
-                    <span>Membrane Channel</span>
-                  </label>
-                )}
-                {currentSlice.fg && (
-                  <label className="layer-item">
-                    <input type="checkbox" checked={showFg} onChange={(e) => setShowFg(e.target.checked)} />
-                    <span>Foreground Prob</span>
-                  </label>
-                )}
-                {currentSlice.bd && (
-                  <label className="layer-item">
-                    <input type="checkbox" checked={showBd} onChange={(e) => setShowBd(e.target.checked)} />
-                    <span>Boundary Prob</span>
-                  </label>
-                )}
-                {currentSlice.error && (
-                  <label className="layer-item">
-                    <input type="checkbox" checked={showError} onChange={(e) => setShowError(e.target.checked)} />
-                    <span>Error Map</span>
-                  </label>
-                )}
-              </div>
-              <label
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "0.25rem",
-                  fontSize: "0.75rem",
-                  color: "var(--text-muted)",
-                  paddingTop: "0.15rem",
-                }}
-              >
-                <span>Overlay Opacity ({labelOpacity.toFixed(2)})</span>
+            {zList.length > 1 && (
+              <label style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>
+                Synchronized Z-Slice Crosshair
                 <input
                   type="range"
                   min={0}
+                  max={zList.length - 1}
+                  value={sliceIdx}
+                  onChange={(e) => setSliceIdx(parseInt(e.target.value, 10))}
+                  style={{ width: "100%", marginTop: 4 }}
+                />
+              </label>
+            )}
+
+            {/* XY Layered Composite View */}
+            {activeSlice && (
+              <div style={{ position: "relative", width: "100%", aspectRatio: "1/1", background: "#040811", borderRadius: 8, overflow: "hidden", border: "1px solid rgba(56,189,248,0.2)" }}>
+                {showRaw && (
+                  <img
+                    src={activeSlice.raw}
+                    alt="XY Raw"
+                    style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain" }}
+                  />
+                )}
+                {showMembraneOrGt && (activeSlice.membrane || activeSlice.gt) && (
+                  <img
+                    src={activeSlice.membrane || activeSlice.gt}
+                    alt="Channel/GT"
+                    style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", opacity: 0.6, mixBlendMode: "screen" }}
+                  />
+                )}
+                {showLabels && (
+                  <img
+                    src={activeSlice.labels}
+                    alt="XY Labels"
+                    style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", opacity: labelOpacity, mixBlendMode: "screen" }}
+                  />
+                )}
+                {showBoundary && activeSlice.bd && (
+                  <img
+                    src={activeSlice.bd}
+                    alt="XY Boundary"
+                    style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", opacity: boundaryOpacity, mixBlendMode: "screen" }}
+                  />
+                )}
+                {showError && activeSlice.error && (
+                  <img
+                    src={activeSlice.error}
+                    alt="XY Error"
+                    style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", opacity: 0.85 }}
+                  />
+                )}
+                <span className="mono" style={{ position: "absolute", top: 6, left: 8, fontSize: "0.68rem", background: "rgba(6,12,24,0.75)", padding: "2px 6px", borderRadius: 4 }}>
+                  XY Plane
+                </span>
+              </div>
+            )}
+
+            {/* XZ & YZ Orthogonal Views with Shared Z-Crosshair */}
+            <div className="grid-2" style={{ gridTemplateColumns: "1fr 1fr", gap: "0.5rem" }}>
+              <div style={{ position: "relative", aspectRatio: "1/1", background: "#040811", borderRadius: 8, overflow: "hidden", border: "1px solid rgba(255,255,255,0.1)" }}>
+                <img
+                  src={showLabels ? currentMeta.xz_labels : currentMeta.xz_raw}
+                  alt="XZ Plane"
+                  style={{ width: "100%", height: "100%", objectFit: "contain" }}
+                />
+                <div style={{ position: "absolute", left: 0, right: 0, top: `${zPct}%`, height: 1.5, background: "#00e5ff", boxShadow: "0 0 6px #00e5ff" }} />
+                <span className="mono" style={{ position: "absolute", top: 4, left: 6, fontSize: "0.65rem", background: "rgba(6,12,24,0.75)", padding: "1px 4px", borderRadius: 3 }}>
+                  XZ
+                </span>
+              </div>
+              <div style={{ position: "relative", aspectRatio: "1/1", background: "#040811", borderRadius: 8, overflow: "hidden", border: "1px solid rgba(255,255,255,0.1)" }}>
+                <img
+                  src={showLabels ? currentMeta.yz_labels : currentMeta.yz_raw}
+                  alt="YZ Plane"
+                  style={{ width: "100%", height: "100%", objectFit: "contain" }}
+                />
+                <div style={{ position: "absolute", left: 0, right: 0, top: `${zPct}%`, height: 1.5, background: "#00e5ff", boxShadow: "0 0 6px #00e5ff" }} />
+                <span className="mono" style={{ position: "absolute", top: 4, left: 6, fontSize: "0.65rem", background: "rgba(6,12,24,0.75)", padding: "1px 4px", borderRadius: 3 }}>
+                  YZ
+                </span>
+              </div>
+            </div>
+
+            {/* Napari-Style Layer Toggles */}
+            <div className="card" style={{ display: "grid", gap: "0.45rem", fontSize: "0.8rem" }}>
+              <div style={{ fontWeight: 600, fontSize: "0.78rem", color: "#00e5ff" }}>
+                NAPARI-STYLE LAYERS
+              </div>
+              <label style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <span>Raw Fluorescence</span>
+                <input type="checkbox" checked={showRaw} onChange={(e) => setShowRaw(e.target.checked)} />
+              </label>
+              {(activeSlice?.membrane || activeSlice?.gt) && (
+                <label style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <span>{currentMeta.has_membrane_channel ? "Membrane Shell (Ch0)" : "Ground Truth"}</span>
+                  <input
+                    type="checkbox"
+                    checked={showMembraneOrGt}
+                    onChange={(e) => setShowMembraneOrGt(e.target.checked)}
+                  />
+                </label>
+              )}
+              <label style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <span>Instance Labels ({Math.round(labelOpacity * 100)}%)</span>
+                <input type="checkbox" checked={showLabels} onChange={(e) => setShowLabels(e.target.checked)} />
+              </label>
+              {showLabels && (
+                <input
+                  type="range"
+                  min={0.1}
                   max={1}
                   step={0.05}
                   value={labelOpacity}
                   onChange={(e) => setLabelOpacity(parseFloat(e.target.value))}
-                  style={{ width: "100%", margin: 0 }}
                 />
-              </label>
+              )}
+              {activeSlice?.bd && (
+                <>
+                  <label style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <span>Boundary Map (Amber)</span>
+                    <input
+                      type="checkbox"
+                      checked={showBoundary}
+                      onChange={(e) => setShowBoundary(e.target.checked)}
+                    />
+                  </label>
+                  {showBoundary && (
+                    <input
+                      type="range"
+                      min={0.1}
+                      max={1}
+                      step={0.05}
+                      value={boundaryOpacity}
+                      onChange={(e) => setBoundaryOpacity(parseFloat(e.target.value))}
+                    />
+                  )}
+                </>
+              )}
+              {activeSlice?.error && (
+                <label style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <span>Error Map (TP/FP/FN)</span>
+                  <input
+                    type="checkbox"
+                    checked={showError}
+                    onChange={(e) => setShowError(e.target.checked)}
+                  />
+                </label>
+              )}
             </div>
-          </div>
+          </section>
 
-          {/* CENTER: 3D INSTANCE VIEWPORT */}
-          <div
-            className="panel"
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "0.7rem",
-              overflow: "hidden",
-            }}
-          >
+          {/* CENTER: Hero 3D Interactive Scene */}
+          <section className="panel" style={{ display: "grid", gap: "0.75rem" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
-              <h2 style={{ fontSize: "0.94rem", fontWeight: 600 }}>
-                3D Instance Scene ({instances.length - hiddenIds.size} nuclei)
+              <h2 style={{ fontSize: "0.95rem", fontWeight: 600 }}>
+                3D Instance Scene ({instances.length - hiddenIds.size} visible)
               </h2>
-              <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
-                <button
-                  className={`btn ${glassMode ? "btn-active" : ""}`}
-                  style={{ padding: "0.3rem 0.6rem", fontSize: "0.76rem" }}
-                  onClick={() => setGlassMode((v) => !v)}
-                >
-                  <Sparkles size={13} /> Glass Shells
-                </button>
-                <button
-                  className={`btn ${colorByVolume ? "btn-active" : ""}`}
-                  style={{ padding: "0.3rem 0.6rem", fontSize: "0.76rem" }}
-                  onClick={() => {
-                    setColorByVolume((v) => !v);
-                    setGlassMode(false);
-                  }}
-                >
-                  Colour by Volume
-                </button>
+              <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap" }}>
+                {(["instance", "glass", "volume"] as ColorMode3D[]).map((mode) => (
+                  <button
+                    key={mode}
+                    className={`btn ${colorMode === mode ? "btn-active" : ""}`}
+                    style={{ padding: "0.3rem 0.6rem", fontSize: "0.75rem" }}
+                    onClick={() => setColorMode(mode)}
+                  >
+                    {mode === "instance" && "Individual Colors"}
+                    {mode === "glass" && "Glass Shells"}
+                    {mode === "volume" && "Color by Volume"}
+                  </button>
+                ))}
               </div>
             </div>
 
-            <div style={{ flex: 1, minHeight: 510, display: "flex" }}>
-              <Nucleus3DViewer
-                instances={instances}
-                hiddenIds={hiddenIds}
-                selectedId={selectedId}
-                onSelectNucleus={setSelectedId}
-                opacity={opacity}
-                pointSize={pointSize}
-                glassMode={glassMode}
-                colorByVolume={colorByVolume}
-              />
-            </div>
+            <Nucleus3DViewer
+              instances={instances}
+              hiddenIds={hiddenIds}
+              selectedId={selectedId}
+              onSelectInstance={setSelectedId}
+              colorMode={colorMode}
+              opacity={opacity}
+              pointSize={pointSize}
+            />
 
-            <div
-              className="card"
-              style={{
-                padding: "0.65rem 0.8rem",
-                display: "flex",
-                flexDirection: "column",
-                gap: "0.45rem",
-              }}
-            >
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", fontSize: "0.77rem" }}>
-                <label style={{ display: "flex", flexDirection: "column", gap: "0.25rem", color: "var(--text-primary)" }}>
-                  <span>3D Opacity ({opacity.toFixed(2)})</span>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.75rem", fontSize: "0.78rem", color: "var(--text-muted)" }}>
+              <span>Click any nucleus in 3D to inspect · Drag to rotate · Scroll to zoom</span>
+              <div style={{ display: "flex", gap: "0.85rem" }}>
+                <label>
+                  Opacity ({opacity.toFixed(2)}){" "}
                   <input
                     type="range"
                     min={0.2}
-                    max={1.0}
+                    max={1}
                     step={0.05}
                     value={opacity}
                     onChange={(e) => setOpacity(parseFloat(e.target.value))}
-                    style={{ width: "100%", margin: 0 }}
                   />
                 </label>
-                <label style={{ display: "flex", flexDirection: "column", gap: "0.25rem", color: "var(--text-primary)" }}>
-                  <span>Point Size ({pointSize.toFixed(3)})</span>
+                <label>
+                  Size ({pointSize.toFixed(3)}){" "}
                   <input
                     type="range"
                     min={0.015}
@@ -648,71 +524,58 @@ export default function NucleoScopeResearchViewer() {
                     step={0.005}
                     value={pointSize}
                     onChange={(e) => setPointSize(parseFloat(e.target.value))}
-                    style={{ width: "100%", margin: 0 }}
                   />
                 </label>
               </div>
-              <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", textAlign: "left" }}>
-                Click any nucleus in 3D to inspect · Drag to rotate · Scroll to zoom
-              </div>
             </div>
-          </div>
+          </section>
 
-          {/* RIGHT: SELECTED NUCLEUS INSPECTOR */}
-          <div
-            className="panel"
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "0.55rem",
-              overflow: "hidden",
-              maxHeight: "740px",
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexShrink: 0 }}>
-              <h2 style={{ fontSize: "0.9rem", fontWeight: 600 }}>Selected Nucleus</h2>
-              {selectedId !== null && (
-                <button
-                  className="btn"
-                  style={{ padding: "0.2rem 0.5rem", fontSize: "0.72rem" }}
-                  onClick={() => setSelectedId(null)}
-                >
-                  Clear
-                </button>
-              )}
+          {/* RIGHT: Selected Nucleus Analytics & Instance List */}
+          <section className="panel" style={{ display: "grid", gap: "0.75rem", maxHeight: 680, overflowY: "auto" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <h2 style={{ fontSize: "0.95rem", fontWeight: 600 }}>Nucleus Inspector</h2>
+              <button
+                className="btn"
+                style={{ padding: "0.25rem 0.55rem", fontSize: "0.74rem" }}
+                onClick={() => {
+                  setSelectedId(null);
+                  setHiddenIds(new Set());
+                }}
+              >
+                Reset
+              </button>
             </div>
 
-            {selectedInstance ? (
-              <div className="card" style={{ borderColor: "#00e5ff", padding: "0.7rem", flexShrink: 0 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.45rem" }}>
-                  <span className="mono" style={{ fontSize: "0.95rem", fontWeight: 700, color: "#00e5ff" }}>
-                    Nucleus #{String(selectedInstance.label_id).padStart(3, "0")}
+            {selectedNucleus ? (
+              <div className="card" style={{ borderColor: "#00e5ff", display: "grid", gap: "0.4rem", fontSize: "0.8rem" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <span className="mono" style={{ fontWeight: 700, color: "#00e5ff", fontSize: "0.92rem" }}>
+                    Nucleus #{String(selectedNucleus.label_id).padStart(3, "0")}
                   </span>
-                  <button
-                    className="btn"
-                    style={{ padding: "0.2rem 0.45rem", fontSize: "0.72rem" }}
-                    onClick={() => toggleHide(selectedInstance.label_id)}
-                  >
-                    {hiddenIds.has(selectedInstance.label_id) ? <Eye size={13} /> : <EyeOff size={13} />}
-                    {hiddenIds.has(selectedInstance.label_id) ? "Show" : "Hide"}
-                  </button>
+                  <span className="mono" style={{ fontSize: "0.72rem", color: "#ffb300" }}>
+                    Conf: {selectedNucleus.boundary_confidence ?? 0.92}
+                  </span>
                 </div>
-                <div className="mono" style={{ display: "grid", gap: "0.3rem", fontSize: "0.76rem" }}>
-                  <div>Volume: <span style={{ color: "#ffb300" }}>{selectedInstance.volume_um3.toFixed(2)} µm³</span></div>
-                  <div>Voxels: {selectedInstance.voxel_count}</div>
-                  <div>Surface Voxels: {selectedInstance.surface_voxels ?? "—"}</div>
-                  <div>Boundary Conf: <span style={{ color: "#34d399" }}>{selectedInstance.boundary_confidence ?? "—"}</span></div>
-                  <div>Centroid (Z,Y,X): {selectedInstance.centroid_zyx.join(", ")}</div>
-                  <div>Solidity: {selectedInstance.solidity} · Extent: {selectedInstance.extent}</div>
+                <div className="mono" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.35rem", fontSize: "0.76rem" }}>
+                  <div>Volume: <b>{selectedNucleus.volume_um3.toFixed(1)} µm³</b></div>
+                  <div>Voxels: <b>{selectedNucleus.voxel_count}</b></div>
+                  <div>Surface: <b>{selectedNucleus.surface_voxels ?? "—"} vox</b></div>
+                  <div>NN Dist: <b>{selectedNucleus.nn_distance_um ?? "—"} µm</b></div>
+                  <div>Solidity: <b>{selectedNucleus.solidity}</b></div>
+                  <div>Extent: <b>{selectedNucleus.extent}</b></div>
+                </div>
+                <div className="mono" style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>
+                  Centroid (Z,Y,X): {selectedNucleus.centroid_zyx.join(", ")}
                 </div>
               </div>
             ) : (
-              <div className="card" style={{ fontSize: "0.78rem", color: "var(--text-muted)", padding: "0.65rem 0.75rem", flexShrink: 0 }}>
-                Click any 3D nucleus in the center viewport or select one from the list below.
+              <div className="card" style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
+                <Sparkles size={14} style={{ display: "inline", marginRight: 6, color: "#ffb300" }} />
+                Click any nucleus in the 3D scene or list below to inspect its 3D morphology.
               </div>
             )}
 
-            <div className="scroll-list" style={{ flex: 1, display: "grid", gap: "0.35rem", alignContent: "start" }}>
+            <div style={{ display: "grid", gap: "0.35rem" }}>
               {instances.slice(0, 60).map((inst) => {
                 const isHidden = hiddenIds.has(inst.label_id);
                 const isSel = selectedId === inst.label_id;
@@ -721,38 +584,35 @@ export default function NucleoScopeResearchViewer() {
                     key={inst.label_id}
                     className="card"
                     style={{
-                      padding: "0.42rem 0.6rem",
+                      padding: "0.42rem 0.55rem",
                       display: "flex",
                       justifyContent: "space-between",
                       alignItems: "center",
-                      gap: "0.4rem",
                       borderColor: isSel ? "#00e5ff" : undefined,
                       opacity: isHidden ? 0.45 : 1,
                       cursor: "pointer",
                     }}
                     onClick={() => setSelectedId(isSel ? null : inst.label_id)}
                   >
-                    <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", minWidth: 0 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
                       <span
                         style={{
                           width: 9,
                           height: 9,
                           borderRadius: "50%",
                           background: `rgb(${inst.color_rgb.join(",")})`,
-                          display: "inline-block",
-                          flexShrink: 0,
                         }}
                       />
-                      <span className="mono" style={{ fontSize: "0.78rem", whiteSpace: "nowrap" }}>
+                      <span className="mono" style={{ fontSize: "0.78rem" }}>
                         #{String(inst.label_id).padStart(3, "0")}
                       </span>
-                      <span style={{ fontSize: "0.72rem", color: "var(--text-muted)", whiteSpace: "nowrap" }}>
-                        {inst.volume_um3.toFixed(0)} µm³
+                      <span style={{ fontSize: "0.74rem", color: "var(--text-muted)" }}>
+                        {inst.volume_um3.toFixed(1)} µm³
                       </span>
                     </div>
                     <button
                       className="btn"
-                      style={{ padding: "0.2rem 0.38rem", flexShrink: 0 }}
+                      style={{ padding: "0.18rem 0.35rem" }}
                       onClick={(e) => {
                         e.stopPropagation();
                         toggleHide(inst.label_id);
@@ -764,64 +624,44 @@ export default function NucleoScopeResearchViewer() {
                 );
               })}
             </div>
+          </section>
+        </div>
+      )}
+
+      {/* TAB 2: NISNet3D SIDE-BY-SIDE METHOD COMPARISON */}
+      {activeTab === "comparison" && data.benchmark_volume.comparison_slices && (
+        <div className="panel">
+          <h2 style={{ fontSize: "1rem", fontWeight: 600, marginBottom: "0.35rem" }}>
+            Touching-Nuclei Separation Comparison (Identical Mid-Z Slice)
+          </h2>
+          <p style={{ fontSize: "0.84rem", color: "var(--text-muted)", marginBottom: "1rem" }}>
+            Comparing Ground Truth against Classical Watershed, MONAI SegResNet3D (SlidingWindowInferer), Compact ResUNet3D + Distance WS, Boundary-Aware ResUNet3D, and Gradient-Flow Grouping.
+          </p>
+          <div className="grid-3">
+            {[
+              { label: "Ground Truth Instances", src: data.benchmark_volume.comparison_slices.xy_gt },
+              { label: "Classical Otsu + Watershed", src: data.benchmark_volume.comparison_slices.xy_classical },
+              { label: "MONAI SegResNet3D (SlidingWindow)", src: data.benchmark_volume.comparison_slices.xy_monai },
+              { label: "Compact ResUNet3D + Distance WS", src: data.benchmark_volume.comparison_slices.xy_dist_ws },
+              { label: "Multi-Task Boundary-Aware ResUNet3D", src: data.benchmark_volume.comparison_slices.xy_boundary_ws },
+              { label: "3D Gradient Field (RGB)", src: data.benchmark_volume.comparison_slices.xy_grad_field },
+            ].map((item) => (
+              <div className="card" key={item.label}>
+                <div style={{ fontSize: "0.8rem", fontWeight: 600, marginBottom: "0.45rem" }}>{item.label}</div>
+                <img src={item.src} alt={item.label} className="slice-img" />
+              </div>
+            ))}
           </div>
         </div>
       )}
 
-      {/* TAB 2: NISNET3D SPLIT COMPARISON + MODEL BENCHMARKS */}
-      {activeTab === "comparison" && (
+      {/* TAB 3: BENCHMARK & LOW-SNR STRESS TEST */}
+      {activeTab === "benchmark" && (
         <div style={{ display: "grid", gap: "1rem" }}>
-          {/* Interactive Split-Screen Raw vs Instance Labels */}
-          {currentSlice && (
-            <div className="panel">
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.75rem", marginBottom: "0.75rem" }}>
-                <div>
-                  <h2 style={{ fontSize: "1rem", fontWeight: 600 }}>
-                    NISNet3D-Style Split Comparison (Raw Fluorescence vs Instance Labels)
-                  </h2>
-                  <p style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
-                    Drag the split slider to compare raw microscopy signal against separated 3D instance masks.
-                  </p>
-                </div>
-                <label className="mono" style={{ fontSize: "0.78rem" }}>
-                  Split ({splitCompare}%){" "}
-                  <input type="range" min={0} max={100} value={splitCompare} onChange={(e) => setSplitCompare(parseInt(e.target.value, 10))} />
-                </label>
-              </div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
-                <div style={{ position: "relative", aspectRatio: "1 / 1", maxHeight: 360, margin: "0 auto", width: "100%", background: "#040811", borderRadius: 8, overflow: "hidden" }}>
-                  <img src={currentSlice.raw} alt="Raw" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain" }} />
-                  <div style={{ position: "absolute", inset: 0, clipPath: `inset(0 ${100 - splitCompare}% 0 0)` }}>
-                    <img src={currentSlice.labels} alt="Labels" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
-                  </div>
-                  <div style={{ position: "absolute", top: 0, bottom: 0, left: `${splitCompare}%`, width: 2, background: "#00e5ff" }} />
-                </div>
-                <div className="grid-2" style={{ gridTemplateColumns: "1fr 1fr", gap: "0.6rem" }}>
-                  {data.benchmark_volume.comparison_slices &&
-                    [
-                      { title: "Ground Truth", src: data.benchmark_volume.comparison_slices.xy_gt },
-                      { title: "Classical Watershed", src: data.benchmark_volume.comparison_slices.xy_classical },
-                      { title: "MONAI SegResNet3D", src: data.benchmark_volume.comparison_slices.xy_monai },
-                      { title: "Boundary-Aware ResUNet3D", src: data.benchmark_volume.comparison_slices.xy_boundary_ws },
-                    ].map((c) => (
-                      <div className="card" key={c.title} style={{ padding: "0.5rem" }}>
-                        <div style={{ fontSize: "0.76rem", fontWeight: 600, marginBottom: "0.3rem" }}>{c.title}</div>
-                        <img src={c.src} alt={c.title} className="slice-img" />
-                      </div>
-                    ))}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Real Benchmark Table */}
           <div className="panel" style={{ overflowX: "auto" }}>
             <h2 style={{ fontSize: "1rem", fontWeight: 600, marginBottom: "0.35rem" }}>
-              Measured Benchmark: Classical vs MONAI SegResNet3D vs ResUNet3D
+              3D Instance Segmentation Benchmark ({data.hardware.gpu}, FP16 AMP)
             </h2>
-            <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginBottom: "0.8rem" }}>
-              Measured on {data.hardware.gpu} with PyTorch {data.hardware.torch_version} (FP16 AMP).
-            </p>
             <table>
               <thead>
                 <tr>
@@ -853,82 +693,39 @@ export default function NucleoScopeResearchViewer() {
               </tbody>
             </table>
           </div>
-        </div>
-      )}
 
-      {/* TAB 3: NUCLEUS ANALYTICS */}
-      {activeTab === "analytics" && (
-        <div style={{ display: "grid", gap: "1rem" }}>
-          <div className="panel" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <div>
-              <h2 style={{ fontSize: "1rem", fontWeight: 600 }}>
-                Quantitative Morphological Analytics ({instances.length} Nuclei)
+          {data.low_snr_stress_test && (
+            <div className="panel" style={{ overflowX: "auto" }}>
+              <h2 style={{ fontSize: "1rem", fontWeight: 600, marginBottom: "0.35rem" }}>
+                Low-Phototoxicity / Low-SNR Live-Cell Stress Test
               </h2>
-              <p style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}>
-                Physical volume (µm³), surface voxels, boundary confidence, centroids, and solidity.
+              <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", marginBottom: "0.75rem" }}>
+                Evaluated under heavy Poisson-Gaussian noise simulating low-laser-power live-cell fluorescence microscopy.
               </p>
-            </div>
-            <button className="btn btn-active" onClick={exportCsv}>
-              <Download size={15} /> Export CSV
-            </button>
-          </div>
-
-          <div className="panel">
-            <h3 style={{ fontSize: "0.9rem", fontWeight: 600, marginBottom: "0.6rem" }}>
-              Instance Volume Distribution (µm³)
-            </h3>
-            <div style={{ display: "flex", alignItems: "flex-end", gap: "0.6rem", height: 130 }}>
-              {volumeHistogram.map((bin, idx) => {
-                const maxC = Math.max(1, ...volumeHistogram.map((b) => b.count));
-                return (
-                  <div key={idx} style={{ flex: 1, textAlign: "center" }}>
-                    <div className="mono" style={{ fontSize: "0.7rem", color: "#ffb300", marginBottom: 4 }}>
-                      {bin.count}
-                    </div>
-                    <div
-                      style={{
-                        height: `${Math.max(6, (bin.count / maxC) * 90)}px`,
-                        background: "linear-gradient(180deg, #ffb300, rgba(255,179,0,0.2))",
-                        borderRadius: "4px 4px 0 0",
-                      }}
-                    />
-                    <div className="mono" style={{ fontSize: "0.68rem", color: "var(--text-muted)", marginTop: 4 }}>
-                      ≥{bin.label}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="panel" style={{ overflowX: "auto" }}>
-            <table>
-              <thead>
-                <tr>
-                  <th>ID</th>
-                  <th>Voxels</th>
-                  <th>Volume (µm³)</th>
-                  <th>Surface</th>
-                  <th>Boundary Conf</th>
-                  <th>Centroid (Z, Y, X)</th>
-                  <th>Solidity</th>
-                </tr>
-              </thead>
-              <tbody className="mono">
-                {instances.slice(0, 60).map((inst) => (
-                  <tr key={inst.label_id}>
-                    <td>#{String(inst.label_id).padStart(3, "0")}</td>
-                    <td>{inst.voxel_count}</td>
-                    <td style={{ color: "#00e5ff" }}>{inst.volume_um3.toFixed(1)}</td>
-                    <td>{inst.surface_voxels ?? "—"}</td>
-                    <td style={{ color: "#34d399" }}>{inst.boundary_confidence ?? "—"}</td>
-                    <td>{inst.centroid_zyx.join(", ")}</td>
-                    <td>{inst.solidity}</td>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Method</th>
+                    <th>Dice (Low SNR)</th>
+                    <th>AJI (Low SNR)</th>
+                    <th>PQ (Low SNR)</th>
+                    <th>Detected Nuclei</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="mono">
+                  {data.low_snr_stress_test.map((row) => (
+                    <tr key={row.method}>
+                      <td style={{ fontFamily: "inherit", fontWeight: 600 }}>{row.method}</td>
+                      <td style={{ color: "#00e5ff" }}>{row.dice.toFixed(4)}</td>
+                      <td style={{ color: "#ffb300" }}>{row.aji.toFixed(4)}</td>
+                      <td style={{ color: "#34d399" }}>{row.pq.toFixed(4)}</td>
+                      <td>{row.detected_nuclei}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
     </main>

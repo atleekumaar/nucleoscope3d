@@ -8,43 +8,45 @@ export interface NucleusInstance3D {
   label_id: number;
   voxel_count: number;
   volume_um3: number;
-  surface_voxels?: number;
-  boundary_confidence?: number;
   centroid_zyx: number[];
   bbox_zyx: number[];
   extent: number;
   solidity: number;
+  surface_voxels?: number;
+  boundary_confidence?: number;
+  nn_distance_um?: number;
   color_rgb: number[];
   points_xyz: number[][];
 }
+
+export type ColorMode3D = "instance" | "volume" | "glass";
 
 interface Nucleus3DViewerProps {
   instances: NucleusInstance3D[];
   hiddenIds: Set<number>;
   selectedId: number | null;
-  onSelectNucleus?: (id: number | null) => void;
+  onSelectInstance?: (labelId: number | null) => void;
+  colorMode: ColorMode3D;
   opacity: number;
   pointSize: number;
-  glassMode: boolean;
-  colorByVolume: boolean;
 }
 
-function volumeToColor(norm: number): [number, number, number] {
+function volumeToRgb(vol: number, minV: number, maxV: number): [number, number, number] {
+  const t = maxV > minV ? Math.max(0, Math.min(1, (vol - minV) / (maxV - minV))) : 0.5;
   // Scientific Cyan (#00e5ff) -> Emerald (#34d399) -> Amber (#ffb300)
-  const t = Math.max(0, Math.min(1, norm));
   if (t < 0.5) {
-    const u = t * 2;
+    const u = t * 2.0;
     return [
-      0 + (52 / 255) * u,
-      (229 / 255) + ((211 - 229) / 255) * u,
-      1.0 + ((153 - 255) / 255) * u,
+      (0 + u * 52) / 255,
+      (229 + u * (211 - 229)) / 255,
+      (255 + u * (153 - 255)) / 255,
     ];
   }
-  const u = (t - 0.5) * 2;
+  const u = (t - 0.5) * 2.0;
   return [
-    (52 / 255) + ((255 - 52) / 255) * u,
-    (211 / 255) + ((179 - 211) / 255) * u,
-    (153 / 255) * (1 - u),
+    (52 + u * (255 - 52)) / 255,
+    (211 + u * (179 - 211)) / 255,
+    (153 + u * (0 - 153)) / 255,
   ];
 }
 
@@ -52,26 +54,27 @@ export default function Nucleus3DViewer({
   instances,
   hiddenIds,
   selectedId,
-  onSelectNucleus,
+  onSelectInstance,
+  colorMode,
   opacity,
   pointSize,
-  glassMode,
-  colorByVolume,
 }: Nucleus3DViewerProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
+  const onSelectRef = useRef(onSelectInstance);
+  onSelectRef.current = onSelectInstance;
 
   useEffect(() => {
     const container = mountRef.current;
     if (!container) return;
 
     const width = container.clientWidth || 720;
-    const height = container.clientHeight || 520;
+    const height = container.clientHeight || 500;
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x040811);
 
-    const camera = new THREE.PerspectiveCamera(40, width / height, 0.05, 100);
-    camera.position.set(1.42, 1.08, 1.58);
+    const camera = new THREE.PerspectiveCamera(45, width / height, 0.05, 100);
+    camera.position.set(1.85, 1.45, 2.15);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     renderer.setSize(width, height);
@@ -90,21 +93,18 @@ export default function Nucleus3DViewer({
       new THREE.LineBasicMaterial({ color: 0x1e3a5f, transparent: true, opacity: 0.5 })
     );
     scene.add(boxLine);
-    scene.add(new THREE.AxesHelper(1.12));
+    scene.add(new THREE.AxesHelper(1.15));
 
     const visibleInstances = instances.filter((inst) => !hiddenIds.has(inst.label_id));
     const totalPts = visibleInstances.reduce((acc, inst) => acc + inst.points_xyz.length, 0);
-    const pointToLabelId = new Int32Array(totalPts);
 
-    const minVol = visibleInstances.length
-      ? Math.min(...visibleInstances.map((i) => i.volume_um3))
-      : 0;
-    const maxVol = visibleInstances.length
-      ? Math.max(...visibleInstances.map((i) => i.volume_um3))
-      : 1;
-    const volSpan = Math.max(1e-3, maxVol - minVol);
+    const vols = instances.map((i) => i.volume_um3);
+    const minVol = vols.length ? Math.min(...vols) : 0;
+    const maxVol = vols.length ? Math.max(...vols) : 1;
 
     let pointsMesh: THREE.Points | null = null;
+    const pointIndexToLabel = new Int32Array(totalPts);
+
     if (totalPts > 0) {
       const positions = new Float32Array(totalPts * 3);
       const colors = new Float32Array(totalPts * 3);
@@ -114,27 +114,29 @@ export default function Nucleus3DViewer({
         const isSelected = selectedId === inst.label_id;
         const dimFactor = selectedId !== null && !isSelected ? 0.22 : 1.0;
 
-        let r: number, g: number, b: number;
-        if (glassMode) {
+        let cr: number;
+        let cg: number;
+        let cb: number;
+        if (colorMode === "volume") {
+          [cr, cg, cb] = volumeToRgb(inst.volume_um3, minVol, maxVol);
+        } else if (colorMode === "glass") {
           if (isSelected) {
-            [r, g, b] = [1.0, 0.7, 0.0]; // Amber highlight for selected glass shell
+            [cr, cg, cb] = [1.0, 0.7, 0.0]; // Amber highlight
           } else {
-            [r, g, b] = [0.0, 0.85, 1.0]; // Translucent cyan shell
+            [cr, cg, cb] = [0.0, 0.88, 1.0]; // Translucent cyan shell
           }
-        } else if (colorByVolume) {
-          [r, g, b] = volumeToColor((inst.volume_um3 - minVol) / volSpan);
         } else {
-          [r, g, b] = [inst.color_rgb[0] / 255, inst.color_rgb[1] / 255, inst.color_rgb[2] / 255];
+          [cr, cg, cb] = [inst.color_rgb[0] / 255, inst.color_rgb[1] / 255, inst.color_rgb[2] / 255];
         }
 
         for (const [x, y, z] of inst.points_xyz) {
           positions[offset * 3] = x;
           positions[offset * 3 + 1] = y;
           positions[offset * 3 + 2] = z;
-          colors[offset * 3] = r * dimFactor;
-          colors[offset * 3 + 1] = g * dimFactor;
-          colors[offset * 3 + 2] = b * dimFactor;
-          pointToLabelId[offset] = inst.label_id;
+          colors[offset * 3] = cr * dimFactor;
+          colors[offset * 3 + 1] = cg * dimFactor;
+          colors[offset * 3 + 2] = cb * dimFactor;
+          pointIndexToLabel[offset] = inst.label_id;
           offset += 1;
         }
       }
@@ -143,50 +145,47 @@ export default function Nucleus3DViewer({
       geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
       geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
 
+      const effectiveOpacity = colorMode === "glass" ? Math.min(opacity, 0.42) : opacity;
       const mat = new THREE.PointsMaterial({
         size: pointSize,
         vertexColors: true,
         transparent: true,
-        opacity: glassMode ? Math.min(opacity, 0.42) : opacity,
-        depthWrite: !glassMode,
-        blending: glassMode ? THREE.AdditiveBlending : THREE.NormalBlending,
+        opacity: effectiveOpacity,
+        depthWrite: colorMode !== "glass",
         sizeAttenuation: true,
       });
       pointsMesh = new THREE.Points(geo, mat);
       scene.add(pointsMesh);
     }
 
-    // Raycaster for clicking a nucleus directly in 3D
+    // Raycaster for clicking a 3D nucleus directly in the viewport
     const raycaster = new THREE.Raycaster();
-    raycaster.params.Points.threshold = Math.max(0.035, pointSize * 1.4);
-    const pointerDownPos = { x: 0, y: 0 };
+    raycaster.params.Points.threshold = Math.max(0.05, pointSize * 1.6);
+    const pointer = new THREE.Vector2();
+    let downPos = { x: 0, y: 0 };
 
-    const onPointerDown = (e: PointerEvent) => {
-      pointerDownPos.x = e.clientX;
-      pointerDownPos.y = e.clientY;
+    const handlePointerDown = (e: PointerEvent) => {
+      downPos = { x: e.clientX, y: e.clientY };
     };
 
-    const onPointerUp = (e: PointerEvent) => {
-      if (!pointsMesh || !onSelectNucleus) return;
-      const dx = e.clientX - pointerDownPos.x;
-      const dy = e.clientY - pointerDownPos.y;
-      if (Math.hypot(dx, dy) > 5) return; // ignore orbit drag
+    const handlePointerUp = (e: PointerEvent) => {
+      const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+      if (dist > 5 || !pointsMesh || !onSelectRef.current) return;
 
       const rect = renderer.domElement.getBoundingClientRect();
-      const ndc = new THREE.Vector2(
-        ((e.clientX - rect.left) / rect.width) * 2 - 1,
-        -((e.clientY - rect.top) / rect.height) * 2 + 1
-      );
-      raycaster.setFromCamera(ndc, camera);
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(pointer, camera);
       const hits = raycaster.intersectObject(pointsMesh);
       if (hits.length > 0 && hits[0].index !== undefined) {
-        const hitId = pointToLabelId[hits[0].index];
-        onSelectNucleus(selectedId === hitId ? null : hitId);
+        const hitLabel = pointIndexToLabel[hits[0].index];
+        onSelectRef.current(hitLabel === selectedId ? null : hitLabel);
       }
     };
 
-    renderer.domElement.addEventListener("pointerdown", onPointerDown);
-    renderer.domElement.addEventListener("pointerup", onPointerUp);
+    renderer.domElement.addEventListener("pointerdown", handlePointerDown);
+    renderer.domElement.addEventListener("pointerup", handlePointerUp);
 
     let animId = 0;
     const animate = () => {
@@ -209,8 +208,8 @@ export default function Nucleus3DViewer({
     return () => {
       cancelAnimationFrame(animId);
       window.removeEventListener("resize", handleResize);
-      renderer.domElement.removeEventListener("pointerdown", onPointerDown);
-      renderer.domElement.removeEventListener("pointerup", onPointerUp);
+      renderer.domElement.removeEventListener("pointerdown", handlePointerDown);
+      renderer.domElement.removeEventListener("pointerup", handlePointerUp);
       controls.dispose();
       if (pointsMesh) {
         pointsMesh.geometry.dispose();
@@ -220,20 +219,18 @@ export default function Nucleus3DViewer({
       edges.dispose();
       renderer.dispose();
     };
-  }, [instances, hiddenIds, selectedId, onSelectNucleus, opacity, pointSize, glassMode, colorByVolume]);
+  }, [instances, hiddenIds, selectedId, colorMode, opacity, pointSize]);
 
   return (
     <div
       ref={mountRef}
       style={{
         width: "100%",
-        height: "100%",
-        minHeight: "510px",
+        height: "520px",
         borderRadius: "10px",
         overflow: "hidden",
         border: "1px solid rgba(56, 189, 248, 0.22)",
         cursor: "grab",
-        boxSizing: "border-box",
       }}
     />
   );

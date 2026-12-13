@@ -119,8 +119,21 @@ def _export_3d_instances_json(
     scale = max(z_max * spacing_zyx[0], y_max * spacing_zyx[1], x_max * spacing_zyx[2])
     bd_map = extract_instance_boundaries(labels)
 
+    # Physical centroids in micrometers for nearest-neighbor distance
+    centroids_um = np.array(
+        [
+            [
+                item["centroid_zyx"][0] * spacing_zyx[0],
+                item["centroid_zyx"][1] * spacing_zyx[1],
+                item["centroid_zyx"][2] * spacing_zyx[2],
+            ]
+            for item in morph
+        ],
+        dtype=np.float32,
+    )
+
     instances_out = []
-    for item in morph:
+    for idx_m, item in enumerate(morph):
         lid = item["label_id"]
         inst_mask = labels == lid
         coords = np.argwhere(inst_mask)
@@ -130,6 +143,12 @@ def _export_3d_instances_json(
             if (boundary_prob is not None and surf_voxels > 0)
             else 0.92
         )
+        if len(centroids_um) > 1:
+            dists = np.linalg.norm(centroids_um - centroids_um[idx_m], axis=1)
+            dists[idx_m] = np.inf
+            nn_dist = round(float(dists.min()), 2)
+        else:
+            nn_dist = 0.0
 
         if len(coords) > max_points_per_instance:
             idx = rng.choice(len(coords), size=max_points_per_instance, replace=False)
@@ -149,6 +168,7 @@ def _export_3d_instances_json(
                 **item,
                 "surface_voxels": surf_voxels,
                 "boundary_confidence": bd_conf,
+                "nn_distance_um": nn_dist,
                 "color_rgb": color,
                 "points_xyz": np.round(pts, 3).tolist(),
             }
@@ -545,7 +565,62 @@ def main() -> None:
         lbl_boundary, spacing_zyx=spacing, out_path=bm_dir / "instances_3d.json", boundary_prob=inf_res.boundary_prob
     )
 
-    print("4/4 Exporting Real 3D Confocal (cells3d) & C. elegans Reference...")
+    print("4/4 Exporting Real 3D Confocal (cells3d), Low-SNR Stress Test & C. elegans Reference...")
+    # Low-SNR live-cell phototoxicity stress test (heavy Poisson-Gaussian noise)
+    low_snr_rng = np.random.default_rng(777)
+    test_low_snr = normalize_intensity(
+        test_img + low_snr_rng.normal(0.0, 0.16, size=test_img.shape).astype(np.float32)
+    )
+    low_otsu = threshold_otsu(test_low_snr)
+    lbl_low_classical = distance_watershed_3d(
+        (test_low_snr >= low_otsu).astype(np.float32),
+        fg_threshold=0.5,
+        min_distance=5,
+        min_instance_voxels=30,
+        spacing_zyx=spacing,
+    )
+    low_monai = monai_sliding_window_inference_3d(
+        model=monai_model, volume=test_low_snr, patch_size=(16, 96, 96), overlap=0.25, use_amp=True
+    )
+    lbl_low_monai = boundary_aware_watershed_3d(
+        low_monai.foreground_prob,
+        low_monai.boundary_prob,
+        fg_threshold=0.5,
+        boundary_threshold=0.55,
+        min_distance=5,
+        min_instance_voxels=30,
+        spacing_zyx=spacing,
+    )
+    low_resunet = sliding_window_inference_3d(
+        model=model, volume=test_low_snr, patch_size=(16, 96, 96), stride=(12, 64, 64), use_amp=True
+    )
+    lbl_low_resunet = boundary_aware_watershed_3d(
+        low_resunet.foreground_prob,
+        low_resunet.boundary_prob,
+        fg_threshold=0.5,
+        boundary_threshold=0.55,
+        min_distance=5,
+        min_instance_voxels=30,
+        spacing_zyx=spacing,
+    )
+    low_snr_benchmarks = []
+    for m_name, m_lbl in [
+        ("Classical Otsu + Watershed", lbl_low_classical),
+        ("MONAI SegResNet3D", lbl_low_monai),
+        ("Multi-Task ResUNet3D", lbl_low_resunet),
+    ]:
+        s_m = compute_semantic_metrics(m_lbl > 0, test_gt > 0)
+        i_m = compute_instance_metrics(m_lbl, test_gt, iou_threshold=0.5)
+        low_snr_benchmarks.append(
+            {
+                "method": m_name,
+                "dice": round(s_m["dice"], 4),
+                "aji": round(i_m["aji"], 4),
+                "pq": round(i_m["pq"], 4),
+                "detected_nuclei": int(m_lbl.max()),
+            }
+        )
+
     cells3d_meta = export_cells3d_confocal(public_data, model)
     celegans_meta = export_celegans_reference(public_data)
 
@@ -561,6 +636,7 @@ def main() -> None:
         },
         "cells3d": cells3d_meta,
         "celegans": celegans_meta,
+        "low_snr_stress_test": low_snr_benchmarks,
         "benchmark_volume": {
             "name": "3D Touching-Nuclei Benchmark (Anisotropic)",
             "shape_zyx": list(test_img.shape),
