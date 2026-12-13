@@ -36,3 +36,9 @@ Thumbs.db
 app/node_modules/
 app/.next/
 app/out/
+
+# Vercel CLI local link
+.vercel/
+
+.vercel
+.env*
