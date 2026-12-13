@@ -119,11 +119,24 @@ ResUNet3D (PyTorch FP16 AMP, channels [8,16,32,64], 3D Attention Gates)  |  MONA
   kaggle kernels output atulshukla2072/nucleoscope3d-real-3d-gt-validation -p experiments/kaggle_real_3d
   ```
 
-### 4.5 Runtime, Memory & Test Verification
+### 4.5 Runtime, FP32 vs. FP16 Profiling & Test Verification
+| Precision (`ResUNet3D`, `(1,1,16,96,96)`) | Latency / Patch (ms) | Peak Allocated VRAM (MB) | Observation |
+| :--- | :---: | :---: | :--- |
+| **FP32** | **28.45** | 49.73 | Fastest per-patch execution on compact `[8,16,32,64]` convs |
+| **FP16 AMP** | 108.18 | **25.85** | **48.0% lower peak VRAM**, maximizing headroom on 6 GB GPUs |
+
+### 4.6 Datasets Summary
+| Dataset | Modality / Type | Shape `(Z,Y,X)` | Spacing `(µm)` | Nuclei |
+| :--- | :--- | :---: | :---: | :---: |
+| **`skimage.data.cells3d`** | Dual-Channel 3D Confocal (Membrane + Nuclei) | `60 × 256 × 256` (×2) | `0.29 × 0.26 × 0.26` | `179` |
+| ***C. elegans* (`eft3RW10035L1_0125071`)** | 3D Fluorescence Reference (Zenodo `18517324`) | `140 × 140 × 994` | `1.0 × 1.0 × 1.0` | `516` |
+| **Touching-Nuclei Benchmark** | Controlled Anisotropic 3D Fluorescence | `32 × 128 × 128` | `2.0 × 0.5 × 0.5` | `14` GT |
+
 - **Training Peak VRAM (`ResUNet3D`, FP16 AMP, `(1, 1, 16, 96, 96)`):** `66.18 MB`
 - **Sliding-Window Inference Peak VRAM:** `44.12 MB` (`ResUNet3D`), `50.80 MB` (`MonaiSegResNet3D`)
 - **Automated Test Suite (`pytest -v`):** **`13 / 13 passed`** (covering data loading, spacing, leakage-free splits, FP16 network/VRAM, smoke training, sliding-window inference, watershed/gradient-flow, 3D+T mitosis tracking, phenotyping, OME-TIFF, and CTC `SEG`/`DET`)
 - **Web Workstation Latency (Next.js Production Server):** `/` (`775 ms`), `/api/status` (`623 ms`), `/data/benchmark_results.json` (`80 ms`), `/data/cells3d/instances_3d.json` (`78 ms`, `608 KB`), `/data/celegans/instances_3d.json` (`226 ms`, `2.17 MB`).
+- **Full Technical & Mathematical Reference:** See [PROJECT_DOCUMENTATION.md](PROJECT_DOCUMENTATION.md) and [docs/REPRODUCTION_REPORT.md](docs/REPRODUCTION_REPORT.md).
 
 > *Scientific Transparency Note:* `cells3d` and *C. elegans* are real 3D fluorescence volumes; the touching-nuclei, CTC `SEG`/`DET`, Low-SNR stress-test, and 4-frame 3D+T mitosis sequence are controlled synthetic evaluations used to benchmark instance separation and tracking behavior.
 
