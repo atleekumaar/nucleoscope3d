@@ -66,6 +66,28 @@ interface BenchmarkRow {
   latency_ms: number;
   peak_vram_mb: number;
   params: number;
+  ctc_seg?: number;
+  ctc_det?: number;
+}
+
+interface TrackingSummary {
+  frames: number;
+  num_tracks: number;
+  mitosis_events: Array<{
+    frame_t: number;
+    parent_label: number;
+    daughter_labels: number[];
+    parent_track_id: number;
+    daughter_track_ids: number[];
+  }>;
+  links: Array<{
+    frame_t: number;
+    track_id: number;
+    parent_label: number;
+    child_label: number;
+    displacement_um: number;
+    iou: number;
+  }>;
 }
 
 interface LowSnrRow {
@@ -104,6 +126,7 @@ interface BenchmarkSummary {
   low_snr_stress_test?: LowSnrRow[];
   stress_tests?: StressTestRow[];
   stress_test_slices?: Record<string, string>;
+  tracking_3dt?: TrackingSummary;
 }
 
 type DatasetKey = "cells3d" | "celegans" | "benchmark";
@@ -576,6 +599,12 @@ export default function NucleoScopeWorkstation() {
                   <div>N/C Ratio: <b>{selectedNucleus.nc_ratio ?? "—"}</b></div>
                   <div>Solidity: <b>{selectedNucleus.solidity}</b></div>
                   <div>Extent: <b>{selectedNucleus.extent}</b></div>
+                  {selectedNucleus.cell_cycle_state && (
+                    <div>State: <b style={{ color: "#ffb300" }}>{selectedNucleus.cell_cycle_state}</b></div>
+                  )}
+                  {selectedNucleus.nc_ratio !== undefined && selectedNucleus.nc_ratio !== null && (
+                    <div>N/C Ratio: <b style={{ color: "#34d399" }}>{selectedNucleus.nc_ratio}</b></div>
+                  )}
                 </div>
                 <div className="mono" style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>
                   Centroid (Z,Y,X): {selectedNucleus.centroid_zyx.join(", ")}
@@ -682,7 +711,8 @@ export default function NucleoScopeWorkstation() {
                   <th>Dice</th>
                   <th>AJI</th>
                   <th>PQ</th>
-                  <th>F1</th>
+                  <th>CTC SEG</th>
+                  <th>CTC DET</th>
                   <th>Detected / GT</th>
                   <th>Latency (ms)</th>
                   <th>Peak VRAM (MB)</th>
@@ -696,7 +726,8 @@ export default function NucleoScopeWorkstation() {
                     <td style={{ color: "#00e5ff" }}>{row.dice.toFixed(4)}</td>
                     <td style={{ color: "#ffb300" }}>{row.aji.toFixed(4)}</td>
                     <td style={{ color: "#34d399" }}>{row.pq.toFixed(4)}</td>
-                    <td>{row.f1.toFixed(4)}</td>
+                    <td style={{ color: "#00e5ff" }}>{row.ctc_seg !== undefined ? row.ctc_seg.toFixed(4) : "—"}</td>
+                    <td style={{ color: "#34d399" }}>{row.ctc_det !== undefined ? row.ctc_det.toFixed(4) : "—"}</td>
                     <td>{row.detected_nuclei} / {row.gt_nuclei}</td>
                     <td>{row.latency_ms}</td>
                     <td>{row.peak_vram_mb}</td>
@@ -706,6 +737,47 @@ export default function NucleoScopeWorkstation() {
               </tbody>
             </table>
           </div>
+
+          {data.tracking_3dt && (
+            <div className="panel" style={{ overflowX: "auto" }}>
+              <h2 style={{ fontSize: "1rem", fontWeight: 600, marginBottom: "0.35rem" }}>
+                3D+T Time-Lapse Tracking &amp; Mitosis Detection ({data.tracking_3dt.frames} Frames, {data.tracking_3dt.num_tracks} Tracks)
+              </h2>
+              <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", marginBottom: "0.75rem" }}>
+                Hungarian 3D centroid + IoU matching across t → t+1 with automatic 1 → 2 mitotic split detection.
+              </p>
+              <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", marginBottom: "0.75rem" }}>
+                {data.tracking_3dt.mitosis_events.map((m, idx) => (
+                  <div className="card mono" key={idx} style={{ borderColor: "#ffb300", fontSize: "0.8rem" }}>
+                    <b style={{ color: "#ffb300" }}>Mitosis Detected (t={m.frame_t} → t={m.frame_t + 1}):</b>{" "}
+                    Parent #{m.parent_label} (Track {m.parent_track_id}) → Daughters #{m.daughter_labels.join(" & #")}
+                  </div>
+                ))}
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Frame (t → t+1)</th>
+                    <th>Track ID</th>
+                    <th>Parent → Child</th>
+                    <th>Displacement (µm)</th>
+                    <th>3D IoU</th>
+                  </tr>
+                </thead>
+                <tbody className="mono">
+                  {data.tracking_3dt.links.map((l, idx) => (
+                    <tr key={idx}>
+                      <td>t={l.frame_t} → {l.frame_t + 1}</td>
+                      <td>Track #{l.track_id}</td>
+                      <td>#{l.parent_label} → #{l.child_label}</td>
+                      <td style={{ color: "#00e5ff" }}>{l.displacement_um} µm</td>
+                      <td style={{ color: "#34d399" }}>{l.iou}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
 
           {data.stress_tests && data.stress_test_slices && (
             <div className="panel" style={{ display: "grid", gap: "0.9rem" }}>

@@ -357,7 +357,9 @@
       "gt_nuclei": 14,
       "latency_ms": 3655.9,
       "peak_vram_mb": 0.0,
-      "params": 0
+      "params": 0,
+      "ctc_seg": 0.7223,
+      "ctc_det": 0.88
     },
     {
       "method": "MONAI SegResNet3D (SlidingWindow)",
@@ -372,7 +374,9 @@
       "gt_nuclei": 14,
       "latency_ms": 9469.2,
       "peak_vram_mb": 50.8,
-      "params": 1176186
+      "params": 1176186,
+      "ctc_seg": 0.6315,
+      "ctc_det": 0.8
     },
     {
       "method": "Compact ResUNet3D + Distance WS",
@@ -387,7 +391,9 @@
       "gt_nuclei": 14,
       "latency_ms": 7734.9,
       "peak_vram_mb": 44.12,
-      "params": 357956
+      "params": 357956,
+      "ctc_seg": 0.7221,
+      "ctc_det": 0.88
     },
     {
       "method": "Multi-Task Boundary-Aware ResUNet3D",
@@ -402,7 +408,9 @@
       "gt_nuclei": 14,
       "latency_ms": 9524.7,
       "peak_vram_mb": 44.12,
-      "params": 357956
+      "params": 357956,
+      "ctc_seg": 0.784,
+      "ctc_det": 0.8889
     },
     {
       "method": "ResUNet3D + Gradient-Flow Grouping",
@@ -417,7 +425,9 @@
       "gt_nuclei": 14,
       "latency_ms": 6437.2,
       "peak_vram_mb": 44.12,
-      "params": 357956
+      "params": 357956,
+      "ctc_seg": 0.776,
+      "ctc_det": 0.9231
     }
   ],
   "stress_tests": [
@@ -517,5 +527,82 @@
     "xy_low_snr_classical": "/data/benchmark/slices/xy_low_snr_classical.png",
     "xy_low_snr_monai": "/data/benchmark/slices/xy_low_snr_monai.png",
     "xy_low_snr_resunet": "/data/benchmark/slices/xy_low_snr_resunet.png"
+  },
+  "tracking_3dt": {
+    "frames": 4,
+    "num_tracks": 3,
+    "mitosis_events": [
+      {
+        "frame_t": 1,
+        "parent_label": 2,
+        "daughter_labels": [
+          2,
+          3
+        ],
+        "parent_track_id": 2,
+        "daughter_track_ids": [
+          2,
+          3
+        ]
+      }
+    ],
+    "links": [
+      {
+        "frame_t": 0,
+        "track_id": 1,
+        "parent_label": 1,
+        "child_label": 1,
+        "displacement_um": 0.9,
+        "iou": 0.6386
+      },
+      {
+        "frame_t": 0,
+        "track_id": 2,
+        "parent_label": 2,
+        "child_label": 2,
+        "displacement_um": 0.5,
+        "iou": 0.7934
+      },
+      {
+        "frame_t": 1,
+        "track_id": 1,
+        "parent_label": 1,
+        "child_label": 1,
+        "displacement_um": 0.9,
+        "iou": 0.6386
+      },
+      {
+        "frame_t": 1,
+        "track_id": 2,
+        "parent_label": 2,
+        "child_label": 2,
+        "displacement_um": 3.5,
+        "iou": 0.0823
+      },
+      {
+        "frame_t": 2,
+        "track_id": 1,
+        "parent_label": 1,
+        "child_label": 1,
+        "displacement_um": 0.9,
+        "iou": 0.6386
+      },
+      {
+        "frame_t": 2,
+        "track_id": 2,
+        "parent_label": 2,
+        "child_label": 2,
+        "displacement_um": 1.0,
+        "iou": 0.499
+      },
+      {
+        "frame_t": 2,
+        "track_id": 3,
+        "parent_label": 3,
+        "child_label": 3,
+        "displacement_um": 1.0,
+        "iou": 0.499
+      }
+    ]
   }
 }

@@ -1,0 +1,8 @@
+gradio>=4.44.0
+torch>=2.5.0
+monai>=1.4.0
+numpy>=1.26.0,<2.0
+scipy>=1.13.0
+scikit-image>=0.24.0
+tifffile>=2024.8.0
+pillow>=10.0.0

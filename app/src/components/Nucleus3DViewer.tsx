@@ -18,6 +18,8 @@ export interface NucleusInstance3D {
   nearest_neighbor_um?: number;
   sphericity?: number;
   nc_ratio?: number | null;
+  cell_cycle_state?: string;
+  condensation_index?: number;
   color_rgb: number[];
   points_xyz: number[][];
 }

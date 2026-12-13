@@ -1,0 +1,13 @@
+{
+  "id": "atulshukla2072/nucleoscope3d-vbc-gpu-benchmark",
+  "title": "NucleoScope3D VBC 3D Nuclear Segmentation Benchmark",
+  "code_file": "kaggle_ctc_training.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "false",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": []
+}

@@ -1,6 +1,7 @@
-"""Data loading, preprocessing, patch extraction, and augmentation for 3D microscopy."""
+"""Data loading, preprocessing, patch extraction, augmentation, and OME-TIFF export."""
 
 from .augmentation import augment_volume_pair
+from .export_bioformats import export_fiji_roi_csv, export_ome_tiff
 from .loader import VolumeData, VolumePair, load_volume, load_volume_pair, split_volume_paths
 from .patch_extraction import PatchRecord, extract_overlapping_patches
 from .preprocessing import (
@@ -15,6 +16,8 @@ __all__ = [
     "VolumeData",
     "VolumePair",
     "augment_volume_pair",
+    "export_fiji_roi_csv",
+    "export_ome_tiff",
     "extract_instance_boundaries",
     "extract_overlapping_patches",
     "generate_orthogonal_previews",
