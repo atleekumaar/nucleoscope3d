@@ -722,10 +722,10 @@ export default function NucleoScopeWorkstation() {
                 </label>
               )}
 
-              {/* Large XY Plane (Left) + Stacked XZ & YZ Planes (Right) */}
-              <div style={{ display: "grid", gridTemplateColumns: "1.65fr 1fr", gap: "0.65rem", alignItems: "start" }}>
+              {/* Large XY Plane (Left) + Stacked XZ & YZ Planes (Right) — exact 680px height matching 3D Scene */}
+              <div style={{ display: "grid", gridTemplateColumns: "1.65fr 1fr", gap: "0.65rem", height: "680px" }}>
                 {activeSlice && (
-                  <div style={{ position: "relative", width: "100%", aspectRatio: "1/1", background: "#040811", borderRadius: 10, overflow: "hidden", border: "1px solid rgba(56,189,248,0.25)" }}>
+                  <div style={{ position: "relative", width: "100%", height: "100%", background: "#0B0F19", borderRadius: 10, overflow: "hidden", border: "1px solid rgba(20,184,166,0.28)" }}>
                     {showRaw && (
                       <img
                         src={activeSlice.raw}
@@ -815,26 +815,26 @@ export default function NucleoScopeWorkstation() {
                   </div>
                 )}
 
-                <div style={{ display: "grid", gap: "0.65rem" }}>
-                  <div style={{ position: "relative", aspectRatio: "1/1", background: "#040811", borderRadius: 10, overflow: "hidden", border: "1px solid rgba(255,255,255,0.12)" }}>
+                <div style={{ display: "grid", gridTemplateRows: "1fr 1fr", gap: "0.65rem", height: "100%" }}>
+                  <div style={{ position: "relative", width: "100%", height: "100%", background: "#0B0F19", borderRadius: 10, overflow: "hidden", border: "1px solid rgba(20,184,166,0.2)" }}>
                     <img
                       src={showLabels ? currentMeta.xz_labels : currentMeta.xz_raw}
                       alt="XZ Plane"
                       style={{ width: "100%", height: "100%", objectFit: "contain" }}
                     />
-                    <div style={{ position: "absolute", left: 0, right: 0, top: `${zPct}%`, height: 1.5, background: "#00e5ff", boxShadow: "0 0 6px #00e5ff" }} />
-                    <span className="mono" style={{ position: "absolute", top: 6, left: 8, fontSize: "0.68rem", background: "rgba(6,12,24,0.8)", padding: "1px 5px", borderRadius: 3 }}>
+                    <div style={{ position: "absolute", left: 0, right: 0, top: `${zPct}%`, height: 1.5, background: "#14B8A6", boxShadow: "0 0 6px #14B8A6" }} />
+                    <span className="mono" style={{ position: "absolute", top: 6, left: 8, fontSize: "0.68rem", background: "rgba(11,15,25,0.85)", padding: "1px 5px", borderRadius: 3 }}>
                       XZ
                     </span>
                   </div>
-                  <div style={{ position: "relative", aspectRatio: "1/1", background: "#040811", borderRadius: 10, overflow: "hidden", border: "1px solid rgba(255,255,255,0.12)" }}>
+                  <div style={{ position: "relative", width: "100%", height: "100%", background: "#0B0F19", borderRadius: 10, overflow: "hidden", border: "1px solid rgba(20,184,166,0.2)" }}>
                     <img
                       src={showLabels ? currentMeta.yz_labels : currentMeta.yz_raw}
                       alt="YZ Plane"
                       style={{ width: "100%", height: "100%", objectFit: "contain" }}
                     />
-                    <div style={{ position: "absolute", left: 0, right: 0, top: `${zPct}%`, height: 1.5, background: "#00e5ff", boxShadow: "0 0 6px #00e5ff" }} />
-                    <span className="mono" style={{ position: "absolute", top: 6, left: 8, fontSize: "0.68rem", background: "rgba(6,12,24,0.8)", padding: "1px 5px", borderRadius: 3 }}>
+                    <div style={{ position: "absolute", left: 0, right: 0, top: `${zPct}%`, height: 1.5, background: "#14B8A6", boxShadow: "0 0 6px #14B8A6" }} />
+                    <span className="mono" style={{ position: "absolute", top: 6, left: 8, fontSize: "0.68rem", background: "rgba(11,15,25,0.85)", padding: "1px 5px", borderRadius: 3 }}>
                       YZ
                     </span>
                   </div>

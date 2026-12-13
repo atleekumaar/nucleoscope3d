@@ -78,7 +78,7 @@ export default function Nucleus3DViewer({
     const height = container.clientHeight || 500;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x040811);
+    scene.background = new THREE.Color(0x0B0F19);
 
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.05, 100);
     camera.position.set(1.85, 1.45, 2.15);
